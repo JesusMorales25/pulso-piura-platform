@@ -230,9 +230,15 @@ export default function ProfilePage() {
             </h1>
             <p>{me?.email}</p>
           </div>
-          <button className={styles.logout} type="button" onClick={logout}>
+          <button
+            className={styles.logout}
+            type="button"
+            onClick={logout}
+            aria-label="Cerrar sesión"
+            title="Cerrar sesión"
+          >
             <SignOut aria-hidden="true" />
-            Cerrar sesión
+            <span>Cerrar sesión</span>
           </button>
         </div>
         <nav className={styles.shortcuts} aria-label="Accesos de mi cuenta">

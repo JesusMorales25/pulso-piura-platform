@@ -43,8 +43,8 @@ export function ThirdTimeHero() {
             El tercer tiempo <em>también se juega</em>
           </h1>
           <p className={styles.lead}>
-            Encuentra choperías y restaurantes cerca de las canchas. Contacta
-            directamente al local o consulta su ubicación en Google Maps.
+            Encuentra choperías y restaurantes cerca de las canchas. Consulta su
+            ubicación o contacta al local.
           </p>
         </div>
         <div className={styles.facts}>

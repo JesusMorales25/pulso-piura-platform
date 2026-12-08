@@ -42,20 +42,20 @@ export function SummaryCards({
           aria-pressed={selectedId === item.id}
           onClick={() => onSelect(item.id)}
         >
-          {item.icon && (
-            <span className={styles.icon} aria-hidden="true">
-              {item.icon}
-            </span>
-          )}
-          <span className={styles.label}>{item.label}</span>
-          <strong>{item.value}</strong>
-          <span className={styles.action}>
-            Ver detalle{" "}
-            {variant === "player" ? (
-              <CaretRight size={16} aria-hidden="true" />
-            ) : (
-              <span aria-hidden="true">↗</span>
+          <span className={styles.heading}>
+            {item.icon && (
+              <span className={styles.icon} aria-hidden="true">
+                {item.icon}
+              </span>
             )}
+            <span className={styles.label}>{item.label}</span>
+          </span>
+          <span className={styles.metric}>
+            <strong>{item.value}</strong>
+            <span className={styles.action}>
+              <span className={styles.actionText}>Ver detalle</span>
+              <CaretRight size={16} aria-hidden="true" />
+            </span>
           </span>
           {item.description && (
             <span className={styles.description}>{item.description}</span>

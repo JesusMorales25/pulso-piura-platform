@@ -240,7 +240,7 @@
 .proofList article > button {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: 10px;
   border-color: var(--cyan);
   color: var(--text);
@@ -315,4 +315,13 @@
     grid-template-columns: 1fr;
     gap: 3px;
   }
+}
+
+.panel h3:has(> svg) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.panel h3 > svg {
+  flex: none;
 }

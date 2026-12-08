@@ -353,3 +353,141 @@
     max-width: 100%;
   }
 }
+
+/* Mobile density: keep the reading order and 44 px targets; remove decorative height. */
+@media (max-width: 760px) {
+  body:has(.hybridHome) .topbar {
+    min-height: 64px;
+  }
+  /* The operations panels have their own banner; it must begin below the bar. */
+  body:has(.complexPanelHero) .topbar {
+    position: sticky;
+    background: var(--midnight);
+    border-bottom: 1px solid var(--line);
+  }
+  #main-content > .section:has(.complexPanelHero) {
+    padding-block-start: 12px;
+  }
+  :is(.hybridHome.mode-matches, .hybridHome.mode-venues) > .hybridHero,
+  .activityDashboard > .hybridHero {
+    min-height: 0;
+  }
+  :is(.hybridHome.mode-matches, .hybridHome.mode-venues)
+    > .hybridHero
+    .hybridHeroContent,
+  .activityDashboard > .hybridHero .hybridHeroContent {
+    padding-block: 70px 12px;
+  }
+  :is(.hybridHome.mode-matches, .hybridHome.mode-venues)
+    > .hybridHero
+    .hybridHeroContent
+    h1,
+  .activityDashboard > .hybridHero .hybridHeroContent h1 {
+    margin-block: 4px 10px;
+    font-size: clamp(1.7rem, 8vw, 2rem);
+  }
+  .complexPanelHero {
+    margin-block-end: 8px;
+  }
+  .complexPanelHero .hybridHero .hybridHeroContent {
+    padding: 12px 14px 10px;
+  }
+  .complexPanelHero .hybridHero .hybridHeroContent h1 {
+    font-size: clamp(1.55rem, 7vw, 1.95rem);
+    margin-block: 4px 8px;
+  }
+  .complexPanelHero .hybridHero .complexPanelSwitch {
+    margin-block-start: 8px;
+  }
+  .matchDetailHero {
+    min-height: 252px;
+  }
+  .matchDetailHero > div:last-child {
+    bottom: 16px;
+  }
+  .matchExperienceHero {
+    display: grid;
+    align-content: end;
+    min-height: 208px;
+    padding: 76px 16px 14px;
+  }
+  .matchExperienceTitle {
+    position: relative;
+    inset: auto;
+  }
+  .matchExperienceTitle h1 {
+    font-size: clamp(1.65rem, 8vw, 2.05rem);
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+  }
+  .matchExperienceTitle span {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .matchExperienceClose {
+    width: 44px;
+    height: 44px;
+  }
+  .matchExperienceFacts article {
+    min-height: 76px;
+    align-items: center;
+    padding: 9px;
+  }
+  .matchExperienceMain {
+    gap: 12px;
+  }
+  .informationPage {
+    margin-block-start: 18px;
+  }
+  .informationPage section {
+    margin-block-start: 18px;
+  }
+}
+
+@media (max-width: 360px) {
+  .topbar .login.iconLogin,
+  .topbar .profileAccess {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+.catalogFilterBar {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 0 10px;
+}
+.catalogFilterBar > [role="status"] {
+  margin-right: auto;
+}
+.catalogFilterBar > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+}
+.resourceFormSheet .catalogRefinements {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.resourceFormSheet .catalogRefinements select {
+  padding-inline: 8px;
+}
+@media (max-width: 760px) {
+  .matchCatalogPage h1 {
+    margin-block: 4px 8px;
+    font-size: clamp(1.5rem, 7vw, 1.9rem);
+  }
+  .matchCatalogPage .pageLead,
+  .matchCatalogPage .matchCatalogFilters {
+    margin-block: 8px 12px;
+  }
+}

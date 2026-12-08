@@ -20,8 +20,14 @@ export function ProofDetail({
   return (
     <main className={`section ${styles.page}`}>
       <header className={styles.header}>
-        <Link className="secondary" href="/actividad">
-          <ArrowLeft size={18} aria-hidden="true" /> Ir a mi actividad
+        <Link
+          className="secondary"
+          href="/actividad"
+          aria-label="Ir a mi actividad"
+          title="Ir a mi actividad"
+        >
+          <ArrowLeft size={18} aria-hidden="true" />{" "}
+          <span>Ir a mi actividad</span>
         </Link>
         <p className="eyebrow">COMPROBANTE</p>
         <h1>

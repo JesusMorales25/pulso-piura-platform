@@ -85,7 +85,17 @@ async function main() {
           );
         })
         .map(describe);
+      const operationTitle = document.querySelector(".complexPanelHero h1");
+      const shellBar = document.querySelector(".topbar");
+      const operationTitleClear =
+        !operationTitle ||
+        !shellBar ||
+        innerWidth > 760 ||
+        window.scrollY > 1 ||
+        operationTitle.getBoundingClientRect().top >=
+          shellBar.getBoundingClientRect().bottom - 1;
       return {
+        operationTitleClear,
         rootOverflow:
           Math.max(
             document.documentElement.scrollWidth,
@@ -499,7 +509,8 @@ async function main() {
       r.edgeCrowding.length ||
       r.dialogs.some((d) => !d.inBounds || !d.horizontalFit) ||
       r.scrollAccess.includes(false) ||
-      !r.navClearance,
+      !r.navClearance ||
+      !r.operationTitleClear,
   );
   console.log(
     "Audited " +

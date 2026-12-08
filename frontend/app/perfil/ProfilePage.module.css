@@ -427,3 +427,52 @@
     transition: none;
   }
 }
+
+@media (max-width: 760px) {
+  .page,
+  .hero,
+  .form {
+    gap: 14px;
+  }
+  .hero,
+  .form {
+    padding: 14px;
+  }
+  .identity {
+    grid-template-columns: 42px minmax(0, 1fr) 44px;
+    gap: 9px;
+  }
+  .avatar {
+    width: 42px;
+    height: 42px;
+    font-size: 1.25rem;
+  }
+  .logout {
+    grid-column: auto;
+    width: 44px;
+    min-height: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+  .logout span {
+    display: none;
+  }
+  .shortcuts {
+    gap: 7px;
+  }
+  .shortcuts a {
+    min-height: 44px;
+    padding: 8px 10px;
+    gap: 8px;
+  }
+  .shortcuts a > svg:not(.arrow) {
+    width: 21px;
+    height: 21px;
+  }
+  .shortcuts span {
+    gap: 1px;
+  }
+  .fields {
+    gap: 12px;
+  }
+}

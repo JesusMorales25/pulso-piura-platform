@@ -49,3 +49,13 @@
   oculta «Volver a la lista», devolver el foco a la reserva seleccionada.
 - Las consultas periódicas de comprobantes se pausan con la pestaña oculta y
   se reanudan al volver. La autorización y los estados siguen siendo del servidor.
+
+## Densidad en celular
+
+- La barra superior no cubre los títulos de gestión. La portada deja espacio a
+  la primera acción; los textos largos se ajustan al ancho sin truncarse.
+- Los iconos acompañan etiquetas y valores, no añaden filas decorativas. Los
+  controles de solo icono mantienen nombre accesible y área táctil de 44 px.
+- El catálogo de partidos reúne los filtros secundarios en FormSheet con un
+  contador de filtros y conserva visible el número de coincidencias. No cambia
+  los criterios de búsqueda ni la lógica de reserva, pago o permisos.

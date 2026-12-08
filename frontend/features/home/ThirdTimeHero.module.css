@@ -118,3 +118,38 @@
     font-size: 0.85rem;
   }
 }
+
+@media (max-width: 760px) {
+  .hero {
+    gap: 14px;
+    padding: 16px;
+  }
+  .copy h1 {
+    margin: 5px 0 8px;
+    font-size: clamp(1.75rem, 8vw, 2rem);
+  }
+  .lead {
+    font-size: 0.93rem;
+    line-height: 1.5;
+  }
+  .facts {
+    gap: 7px;
+  }
+  .facts button {
+    grid-template-columns: 30px minmax(0, 1fr) 16px;
+    min-height: 48px;
+    gap: 8px;
+    padding: 6px 9px;
+  }
+  .facts button > span {
+    width: 30px;
+    height: 30px;
+  }
+  .facts button svg {
+    width: 18px;
+    height: 18px;
+  }
+  .facts strong {
+    font-size: 0.85rem;
+  }
+}
