@@ -91,6 +91,12 @@ Una revisión tardía o conflicto requiere contacto entre pagador y receptor par
 devolución fuera de la app. No hay transferencia ni devolución bancaria automática. No borrar
 el movimiento confirmado para corregirlo; conservar trazabilidad.
 
+El plazo de conservación de imágenes (90 días por defecto) empieza tras la resolución
+de la última versión de un comprobante. Mientras esa versión esté pendiente, observada
+o en revisión manual, no se depuran sus capturas anteriores. Tras la resolución y al
+vencer el plazo, se eliminan las imágenes y se conservan
+los estados, los vínculos entre versiones y los eventos de auditoría.
+
 ## Respaldo y restauración
 
 Respaldar PostgreSQL y el volumen privado, cifrados y fuera del VPS. Un backup solo de la base

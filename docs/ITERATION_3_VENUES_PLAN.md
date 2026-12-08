@@ -351,3 +351,21 @@ La iteración termina cuando dos organizaciones pueden configurar sedes, canchas
 - promociones avanzadas;
 - disponibilidad descontando reservas;
 - caché de búsqueda pública.
+
+### Desempeño del catálogo público y prueba previa al lanzamiento
+
+`GET /api/v1/venues` mantiene sus filtros, orden alfabético, total y contrato REST.
+PostgreSQL filtra las sedes publicadas, aplica el paginado y proyecta servicios
+solo para la página. Con fecha, busca al menos un turno de una cancha publicada
+según la regla vigente, el horario de la organización y los cierres por
+mantenimiento. El precio especial no bloquea el turno. El catálogo no garantiza
+que la franja siga disponible: el servicio transaccional de reservas mantiene
+su validación y protección contra solapamientos.
+
+La migración V42 incorpora un índice parcial por distrito canónico para las
+sedes publicadas. Antes de promover, ejecutar pruebas PostgreSQL sobre el mismo
+conjunto sintético y comparar latencias a igual concurrencia. Probar filtros
+combinados, páginas fuera del total, cancha no publicada, turno cerrado y turno
+parcialmente disponible. Validar después las escrituras en un entorno separado
+con API, base, almacenamiento privado e identidad de prueba; una demo de UI
+no valida esas integraciones.

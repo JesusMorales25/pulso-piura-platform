@@ -1,0 +1,94 @@
+.bell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--midnight);
+  color: var(--white);
+  cursor: pointer;
+}
+
+.badge {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  min-width: 17px;
+  padding: 1px 4px;
+  border-radius: 12px;
+  background: var(--cyan);
+  color: var(--midnight);
+  font-size: 0.65rem;
+  font-weight: 800;
+}
+
+.intro,
+.item time,
+.meta {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.list {
+  display: grid;
+  gap: 10px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.item {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--midnight);
+}
+
+.item[data-unread="true"] {
+  border-inline-start: 3px solid var(--cyan);
+}
+
+.meta,
+.actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.unread {
+  color: var(--cyan);
+  font-weight: 700;
+}
+
+.title {
+  margin-block: 4px;
+  font-weight: 750;
+}
+
+.actions {
+  margin-top: 6px;
+}
+
+.actions :is(a, button) {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  min-height: 44px;
+  overflow-wrap: anywhere;
+  font-size: 0.8rem;
+}
+
+.actions a {
+  color: var(--cyan);
+  margin-inline-end: 4px;
+}
+
+.error {
+  color: var(--white);
+}

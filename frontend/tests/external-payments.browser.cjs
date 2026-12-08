@@ -543,7 +543,15 @@ async function main() {
             .waitFor();
           assert.equal(uploaded, 2);
           await paymentDialog.waitFor({ state: "hidden" });
-          await panel.getByText("En revisión", { exact: true }).waitFor();
+          await panel
+            .getByRole("heading", { name: "Enviado, pendiente de validación" })
+            .waitFor();
+          assert.equal(
+            await panel
+              .getByRole("button", { name: "Preparar pago", exact: true })
+              .count(),
+            0,
+          );
           destinationUnavailable = true;
           await page.reload();
           await panel
@@ -562,7 +570,7 @@ async function main() {
           }));
           await page.reload();
           await panel
-            .getByRole("heading", { name: /Requiere resolución/ })
+            .getByRole("heading", { name: /Revisión manual del pago/ })
             .waitFor();
           assert.equal(
             await panel
@@ -591,7 +599,7 @@ async function main() {
             0,
           );
           await page
-            .getByRole("dialog", { name: "Tu reserva", exact: true })
+            .getByRole("dialog", { name: "Detalle de reserva", exact: true })
             .getByRole("button", { name: "Cerrar formulario" })
             .click();
           await page
@@ -611,7 +619,7 @@ async function main() {
             .getByText("Solicitud en revisión", { exact: false })
             .waitFor();
           await page
-            .getByRole("heading", { name: "Historial de pago" })
+            .getByRole("heading", { name: "Verificación de pago", exact: true })
             .waitFor();
           await page
             .getByRole("heading", { name: "Enviado, pendiente de validación" })
@@ -699,7 +707,10 @@ async function main() {
           const review = page
             .getByRole("region", { name: "Revisión de pagos externos" })
             .filter({
-              has: page.getByRole("heading", { name: "Pagos por validar" }),
+              has: page.getByRole("heading", {
+                name: "Verificación de pago",
+                exact: true,
+              }),
             });
           assert.equal(
             await page
@@ -727,6 +738,10 @@ async function main() {
           );
           assert.equal(imageRequested, true);
           await page.keyboard.press("Escape");
+          await review
+            .getByRole("combobox")
+            .selectOption("CONFIRMED");
+          await review.getByLabel(/Verifiqué el abono/).check();
           await review
             .getByLabel("Motivo de la decisión")
             .fill("Verificado en la cuenta receptora");

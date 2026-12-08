@@ -147,6 +147,7 @@ java	payments	record	DecisionRequest	backend/src/main/java/com/pulsopiura/platfo
 java	payments	class	ExternalPaymentPrivacyAdvice	backend/src/main/java/com/pulsopiura/platform/payments/api/ExternalPaymentPrivacyAdvice.java
 java	payments	class	OrganizationExternalPaymentController	backend/src/main/java/com/pulsopiura/platform/payments/api/OrganizationExternalPaymentController.java
 java	payments	record	Request	backend/src/main/java/com/pulsopiura/platform/payments/api/OrganizationExternalPaymentController.java
+java	payments	class	PaymentNoticeController	backend/src/main/java/com/pulsopiura/platform/payments/api/PaymentNoticeController.java
 java	payments	class	PaymentOrderController	backend/src/main/java/com/pulsopiura/platform/payments/api/PaymentOrderController.java
 java	payments	record	CreatePaymentRequest	backend/src/main/java/com/pulsopiura/platform/payments/api/PaymentOrderController.java
 java	payments	class	ExternalPaymentModels	backend/src/main/java/com/pulsopiura/platform/payments/application/ExternalPaymentModels.java
@@ -162,9 +163,12 @@ java	payments	class	ExternalPaymentService	backend/src/main/java/com/pulsopiura/
 java	payments	class	ExternalPaymentTargets	backend/src/main/java/com/pulsopiura/platform/payments/application/ExternalPaymentTargets.java
 java	payments	record	Context	backend/src/main/java/com/pulsopiura/platform/payments/application/ExternalPaymentTargets.java
 java	payments	record	Hold	backend/src/main/java/com/pulsopiura/platform/payments/application/ExternalPaymentTargets.java
+java	payments	record	PaymentNotice	backend/src/main/java/com/pulsopiura/platform/payments/application/PaymentNotice.java
+java	payments	record	Inbox	backend/src/main/java/com/pulsopiura/platform/payments/application/PaymentNotice.java
 java	payments	class	PaymentOrderService	backend/src/main/java/com/pulsopiura/platform/payments/application/PaymentOrderService.java
 java	payments	record	PaymentOrderView	backend/src/main/java/com/pulsopiura/platform/payments/application/PaymentOrderService.java
 java	payments	class	PaymentProofRetention	backend/src/main/java/com/pulsopiura/platform/payments/application/PaymentProofRetention.java
+java	payments	class	PaymentReviewExpiry	backend/src/main/java/com/pulsopiura/platform/payments/application/PaymentReviewExpiry.java
 java	payments	interface	PaymentProofStorage	backend/src/main/java/com/pulsopiura/platform/payments/application/port/PaymentProofStorage.java
 java	payments	record	StoredProof	backend/src/main/java/com/pulsopiura/platform/payments/application/port/PaymentProofStorage.java
 java	payments	interface	PaymentProviderPort	backend/src/main/java/com/pulsopiura/platform/payments/application/port/PaymentProviderPort.java
@@ -173,6 +177,7 @@ java	payments	enum	PaymentPlan	backend/src/main/java/com/pulsopiura/platform/pay
 java	payments	class	ExternalPaymentProofIndex	backend/src/main/java/com/pulsopiura/platform/payments/infrastructure/persistence/ExternalPaymentProofIndex.java
 java	payments	class	ExternalPaymentStore	backend/src/main/java/com/pulsopiura/platform/payments/infrastructure/persistence/ExternalPaymentStore.java
 java	payments	class	PaymentAuditStore	backend/src/main/java/com/pulsopiura/platform/payments/infrastructure/persistence/PaymentAuditStore.java
+java	payments	class	PaymentNoticeQuery	backend/src/main/java/com/pulsopiura/platform/payments/infrastructure/persistence/PaymentNoticeQuery.java
 java	payments	class	PaymentOrderEntity	backend/src/main/java/com/pulsopiura/platform/payments/infrastructure/persistence/PaymentOrderEntity.java
 java	payments	interface	PaymentOrderRepository	backend/src/main/java/com/pulsopiura/platform/payments/infrastructure/persistence/PaymentOrderRepository.java
 java	payments	class	ReservationPaymentAdapter	backend/src/main/java/com/pulsopiura/platform/payments/infrastructure/persistence/ReservationPaymentAdapter.java
@@ -314,6 +319,7 @@ java	venues	class	AvailabilityExceptionEntity	backend/src/main/java/com/pulsopiu
 java	venues	interface	AvailabilityExceptionRepository	backend/src/main/java/com/pulsopiura/platform/venues/infrastructure/persistence/AvailabilityExceptionRepository.java
 java	venues	class	AvailabilityRuleEntity	backend/src/main/java/com/pulsopiura/platform/venues/infrastructure/persistence/AvailabilityRuleEntity.java
 java	venues	interface	AvailabilityRuleRepository	backend/src/main/java/com/pulsopiura/platform/venues/infrastructure/persistence/AvailabilityRuleRepository.java
+java	venues	class	PublicVenueCatalogRepository	backend/src/main/java/com/pulsopiura/platform/venues/infrastructure/persistence/PublicVenueCatalogRepository.java
 java	venues	class	SpacePhotoStore	backend/src/main/java/com/pulsopiura/platform/venues/infrastructure/persistence/SpacePhotoStore.java
 java	venues	record	Photo	backend/src/main/java/com/pulsopiura/platform/venues/infrastructure/persistence/SpacePhotoStore.java
 java	venues	class	SportCatalogEntity	backend/src/main/java/com/pulsopiura/platform/venues/infrastructure/persistence/SportCatalogEntity.java
@@ -396,6 +402,7 @@ java	shared	class	SupabaseMediaStorageTest	backend/src/test/java/com/pulsopiura/
 java	venues	class	AvailabilityControllerTest	backend/src/test/java/com/pulsopiura/platform/venues/api/AvailabilityControllerTest.java
 java	venues	class	VenuePhoneValidationTest	backend/src/test/java/com/pulsopiura/platform/venues/api/VenuePhoneValidationTest.java
 java	venues	class	AvailabilityServiceTest	backend/src/test/java/com/pulsopiura/platform/venues/application/AvailabilityServiceTest.java
+java	venues	class	PublicVenueCatalogDatabaseTest	backend/src/test/java/com/pulsopiura/platform/venues/application/PublicVenueCatalogDatabaseTest.java
 java	venues	class	PublicVenueQueryServiceTest	backend/src/test/java/com/pulsopiura/platform/venues/application/PublicVenueQueryServiceTest.java
 java	venues	class	SpacePhotoDatabaseTest	backend/src/test/java/com/pulsopiura/platform/venues/application/SpacePhotoDatabaseTest.java
 java	venues	class	SpacePhotoServiceTest	backend/src/test/java/com/pulsopiura/platform/venues/application/SpacePhotoServiceTest.java
@@ -410,6 +417,7 @@ typescript	admin	function	AdminPage	frontend/app/admin/[orgId]/page.tsx
 typescript	auth	function	CallbackLoading	frontend/app/auth/callback/loading.tsx
 typescript	auth	function	CallbackPage	frontend/app/auth/callback/page.tsx
 typescript	canchas	function	VenuesPage	frontend/app/canchas/page.tsx
+typescript	comprobantes	function	ProofPage	frontend/app/comprobantes/[id]/page.tsx
 typescript	crear	function	CreateMatchPage	frontend/app/crear/page.tsx
 typescript	error.tsx	function	GlobalError	frontend/app/error.tsx
 typescript	informacion	function	generateStaticParams	frontend/app/informacion/[section]/page.tsx
@@ -503,6 +511,7 @@ typescript	navigation	function	AppNavigation	frontend/features/navigation/AppNav
 typescript	navigation	function	LocationProvider	frontend/features/navigation/LocationProvider.tsx
 typescript	navigation	const	useLocation	frontend/features/navigation/LocationProvider.tsx
 typescript	navigation	function	LocationSelector	frontend/features/navigation/LocationSelector.tsx
+typescript	notifications	function	PaymentNotices	frontend/features/notifications/PaymentNotices.tsx
 typescript	organizations	function	EnabledCourts	frontend/features/organizations/EnabledCourts.tsx
 typescript	organizations	function	InvitationAcceptance	frontend/features/organizations/InvitationAcceptance.tsx
 typescript	organizations	function	OrganizationAdmin	frontend/features/organizations/OrganizationAdmin.tsx
@@ -519,6 +528,7 @@ typescript	payments	function	useExternalPayments	frontend/features/payments/Exte
 typescript	payments	function	ExternalPaymentPanel	frontend/features/payments/ExternalPaymentPanel.tsx
 typescript	payments	function	proofImageError	frontend/features/payments/proof-validation.ts
 typescript	payments	function	paymentPreparationActive	frontend/features/payments/proof-validation.ts
+typescript	payments	function	ProofDetail	frontend/features/payments/ProofDetail.tsx
 typescript	reservations	function	MyReservations	frontend/features/reservations/MyReservations.tsx
 typescript	reservations	function	OrganizationReservations	frontend/features/reservations/OrganizationReservations.tsx
 typescript	reservations	function	OrganizationSchedule	frontend/features/reservations/OrganizationSchedule.tsx
@@ -596,3 +606,4 @@ typescript	lib	function	venueAttributeLabel	frontend/lib/venue-presentation.ts
 typescript	lib	type	AdminRatingInput	frontend/lib/venue-rating.ts
 typescript	lib	function	normalizeAdminRatingInput	frontend/lib/venue-rating.ts
 typescript	lib	function	filterSpacesBySport	frontend/lib/venue-selection.ts
+typescript	lib	function	pollWhileVisible	frontend/lib/visible-poll.ts

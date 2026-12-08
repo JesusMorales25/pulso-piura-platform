@@ -106,10 +106,9 @@
   margin: 0;
 }
 .amounts > div {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+  position: relative;
   padding: 14px;
+  padding-inline-start: 59px;
   border: 1px solid var(--line);
   border-radius: 12px;
   background: rgba(0, 196, 213, 0.025);
@@ -118,8 +117,11 @@
 .amounts > div:last-child {
   grid-column: 1/-1;
 }
-.amounts > div > svg {
-  flex-shrink: 0;
+.amounts dt > svg {
+  position: absolute;
+  inset-inline-start: 14px;
+  top: 50%;
+  transform: translateY(-50%);
   width: 35px;
   height: 40px;
   padding: 6px;
@@ -152,9 +154,10 @@
   }
   .amounts > div {
     padding: 10px;
-    gap: 7px;
+    padding-inline-start: 43px;
   }
-  .amounts > div > svg {
+  .amounts dt > svg {
+    inset-inline-start: 10px;
     width: 26px;
     height: 32px;
     padding: 4px;

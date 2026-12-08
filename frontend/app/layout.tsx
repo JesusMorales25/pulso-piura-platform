@@ -5,6 +5,7 @@ import { LocationProvider } from "@/features/navigation/LocationProvider";
 import { LocationSelector } from "@/features/navigation/LocationSelector";
 import { AuthProvider } from "@/features/auth/AuthProvider";
 import { AuthButton } from "@/features/auth/AuthButton";
+import { PaymentNotices } from "@/features/notifications/PaymentNotices";
 import { AppNavigation } from "@/features/navigation/AppNavigation";
 import { LegalLinks } from "@/components/LegalLinks";
 import { AccessibleDialogs } from "@/components/AccessibleDialogs";
@@ -48,7 +49,10 @@ export default function RootLayout({
                 </span>
               </Link>
               <LocationSelector />
-              <AuthButton />
+              <div className="topbarAccount">
+                <PaymentNotices />
+                <AuthButton />
+              </div>
             </header>
             <div id="main-content" tabIndex={-1}>
               {children}

@@ -332,3 +332,24 @@
     padding: 16px;
   }
 }
+
+.topbarAccount {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.topbarAccount .profileAccess {
+  flex: 0 0 auto;
+}
+
+@media (max-width: 560px) {
+  .topbar:has(.topbarAccount button[aria-haspopup="dialog"]) {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    column-gap: 7px;
+  }
+  .topbar:has(.topbarAccount button[aria-haspopup="dialog"]) .locationSelector,
+  .topbar:has(.topbarAccount button[aria-haspopup="dialog"]) .locationPill {
+    max-width: 100%;
+  }
+}

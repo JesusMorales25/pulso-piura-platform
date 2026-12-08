@@ -38,3 +38,14 @@
 - Una retención activa aparece en Actividad para permitir completar el pago dentro de sus 5 minutos.
 - Las retenciones vencidas o canceladas sin pago se conservan internamente para concurrencia y auditoría, pero no se muestran en el historial del jugador.
 - Las reservas confirmadas, completadas y canceladas con algún pago permanecen visibles.
+
+## Comprobantes y diálogos
+
+- Desde un aviso, abrir una página enlazable con el comprobante exacto y su estado.
+  La decisión y la corrección conservan botones identificables. Nunca se muestran
+  datos para volver a transferir en esta ficha.
+- El visor de la imagen usa FormSheet. Los diálogos comparten el icono de cierre,
+  nombre accesible y área táctil de 44 px. En reservas, si el cambio de ancho
+  oculta «Volver a la lista», devolver el foco a la reserva seleccionada.
+- Las consultas periódicas de comprobantes se pausan con la pestaña oculta y
+  se reanudan al volver. La autorización y los estados siguen siendo del servidor.

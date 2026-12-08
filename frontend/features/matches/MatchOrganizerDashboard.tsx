@@ -31,6 +31,7 @@ import { FloatingNotice } from "@/components/feedback/FloatingNotice";
 import { useUserCapabilities } from "@/features/access/useUserCapabilities";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { apiRequest } from "@/lib/api";
+import { pollWhileVisible } from "@/lib/visible-poll";
 import {
   isProtectedOrganizerRow,
   summarizeMatchFinances,
@@ -112,11 +113,10 @@ export function MatchOrganizerDashboard({
         running = false;
       }
     }
-    void loadProofs();
-    const timer = window.setInterval(() => void loadProofs(), 8000);
+    const stop = pollWhileVisible(() => void loadProofs(), 8000);
     return () => {
       controller.abort();
-      window.clearInterval(timer);
+      stop();
     };
   }, [externalPayments, accessToken, loading, proofMatchIds, proofRefresh]);
 

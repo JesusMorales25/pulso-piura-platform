@@ -2,8 +2,8 @@ area	title	path
 root-or-support	Contexto obligatorio para desarrollo asistido	AGENTS.md
 infrastructure	Publicar Pulso Piura en Oracle con Coolify	deploy/coolify/README.md
 infrastructure	Demostración con Auth0, Render y Vercel	deploy/render-vercel/README.md
-root-or-support	Pulso Piura — contexto de diseño	DESIGN.md
 root-or-support	QA visual — observaciones de interfaz móvil	design-qa.md
+root-or-support	Pulso Piura — contexto de diseño	DESIGN.md
 architecture-decision	ADR-001: monolito modular para el backend	docs/adr/ADR-001-monolito-modular.md
 architecture-decision	ADR-002: Keycloak para identidad y Spring Security para autorización	docs/adr/ADR-002-identidad-y-autorizacion.md
 architecture-decision	ADR-003: web responsive mobile-first	docs/adr/ADR-003-web-mobile-first.md
@@ -74,7 +74,7 @@ documentation	Revisión de seguridad OWASP — 12 de septiembre de 2026	docs/REV
 documentation	Supabase para demo y PostgreSQL portable a VPS	docs/SUPABASE_MIGRATION.md
 documentation	Canchas, disponibilidad y reserva móvil Implementation Plan	docs/superpowers/plans/2026-09-27-canchas-reserva-mobile-plan.md
 documentation	Organizador, cupos y pagos de pichanga Implementation Plan	docs/superpowers/plans/2026-09-27-organizador-cupos-pagos-plan.md
-documentation	Galería de canchas e imágenes de plataforma	docs/superpowers/plans/2026-10-24-venue-photo-gallery.md
+documentation	Payment corrections implementation plan	docs/superpowers/plans/2026-12-08-payment-corrections.md
 documentation	Mejoras de partidos, reservas y experiencia movil	docs/superpowers/specs/2026-09-27-mejoras-partidos-reservas-mobile-design.md
 documentation	Compartir Pulso Piura desde VS Code	docs/VSCODE_PORT_SHARE.md
 root-or-support	This is NOT the Next.js you know	frontend/AGENTS.md

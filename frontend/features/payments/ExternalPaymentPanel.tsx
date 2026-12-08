@@ -3,6 +3,7 @@
 import { FormEvent, useEffect, useRef, useState } from "react";
 import type { ComponentProps, ReactNode } from "react";
 import { ApiError, apiRequest } from "@/lib/api";
+import { pollWhileVisible } from "@/lib/visible-poll";
 import styles from "./ExternalPaymentPanel.module.css";
 import Image from "next/image";
 import Link from "next/link";
@@ -11,7 +12,8 @@ import {
   CheckCircle,
   ClockCounterClockwise,
   FileText,
-  ArrowSquareOut,
+  Eye,
+  UploadSimple,
   CreditCard,
 } from "@phosphor-icons/react";
 import { FormSheet } from "@/components/forms/FormSheet";
@@ -59,15 +61,19 @@ export type ExternalProof = {
   canReview: boolean;
   hasImage: boolean;
   ownPayment?: boolean;
+  observationCount?: number;
+  canCorrect?: boolean;
 };
 const labels: Record<ExternalProof["status"], string> = {
   PENDING_REVIEW: "Enviado, pendiente de validación",
   CONFIRMED: "Pago confirmado",
   REJECTED: "Comprobante rechazado",
   CORRECTION_REQUIRED: "Necesita corrección",
-  NEEDS_RESOLUTION:
-    "Requiere resolución: el horario o cupo ya no está disponible",
+  NEEDS_RESOLUTION: "Revisión manual del pago",
 };
+function preparationCurrent(expiresAt: string) {
+  return paymentPreparationActive(expiresAt, Date.now());
+}
 export function useExternalPayments() {
   const [enabled, setEnabled] = useState(false);
   useEffect(() => {
@@ -91,7 +97,7 @@ export function ExternalPaymentPanel(
 ) {
   return (
     <ExternalPaymentPanelInner
-      key={`${props.targetType}:${props.targetId}:${Boolean(props.organizationSettings)}`}
+      key={`${props.targetType}:${props.targetId}:${Boolean(props.organizationSettings)}:${props.focusedProofId ?? ""}`}
       {...props}
     />
   );
@@ -108,6 +114,7 @@ function ExternalPaymentPanelInner({
   onChange,
   reservationAmounts,
   compactReservation = false,
+  focusedProofId,
 }: {
   accessToken: string;
   targetType: "MATCH" | "RESERVATION";
@@ -119,11 +126,17 @@ function ExternalPaymentPanelInner({
   onChange?: () => void;
   reservationAmounts?: ReactNode;
   compactReservation?: boolean;
+  focusedProofId?: string;
 }) {
   const enabled = useExternalPayments();
   const [destination, setDestination] = useState<Destination | null>(null);
   const [proofs, setProofs] = useState<ExternalProof[]>([]);
   const [error, setError] = useState("");
+  const [reviewDecision, setReviewDecision] = useState<Record<string, string>>(
+    {},
+  );
+  const [activeProofId, setActiveProofId] = useState(focusedProofId);
+  const correctionKeys = useRef(new Map<string, string>());
   const [loadError, setLoadError] = useState("");
   const [paymentsLoaded, setPaymentsLoaded] = useState(false);
   const recoveryLoaded = useRef(false);
@@ -166,17 +179,23 @@ function ExternalPaymentPanelInner({
   useEffect(() => {
     if (!enabled) return;
     const controller = new AbortController();
+    let running = false;
+    let recipientLoaded = false;
     async function load() {
+      if (running) return;
+      running = true;
       try {
         const [recipientResult, proofResult, preparationResult] =
           await Promise.allSettled([
-            apiRequest<Destination>(
-              organizationSettings
-                ? destinationPath
-                : destinationPath + "?" + query,
-              accessToken,
-              { signal: controller.signal },
-            ),
+            recipientLoaded || focusedProofId
+              ? Promise.resolve(null)
+              : apiRequest<Destination>(
+                  organizationSettings
+                    ? destinationPath
+                    : destinationPath + "?" + query,
+                  accessToken,
+                  { signal: controller.signal },
+                ),
             organizationSettings
               ? Promise.resolve([] as ExternalProof[])
               : apiRequest<ExternalProof[]>(
@@ -202,14 +221,21 @@ function ExternalPaymentPanelInner({
           const blocked = items.some(
             (item) =>
               (item.ownPayment ?? !item.canReview) &&
-              ["PENDING_REVIEW", "NEEDS_RESOLUTION"].includes(item.status),
+              (["PENDING_REVIEW", "NEEDS_RESOLUTION"].includes(item.status) ||
+                item.canCorrect),
           );
           setProofs(items);
-          if (recipientResult.status === "fulfilled") {
+          if (recipientResult.status === "fulfilled" && recipientResult.value) {
+            recipientLoaded = recipientResult.value.configured;
+            const currentRecipient = recipientResult.value;
             setDestination((current) =>
-              current?.configured ? current : recipientResult.value,
+              current?.configured ? current : currentRecipient,
             );
-          } else if (!blocked && items.length === 0)
+          } else if (
+            recipientResult.status === "rejected" &&
+            !blocked &&
+            items.length === 0
+          )
             throw recipientResult.reason;
           if (blocked && allowUpload) {
             setPrepared(null);
@@ -246,13 +272,14 @@ function ExternalPaymentPanelInner({
               ? reason.message
               : "No se pudieron consultar los pagos.",
           );
+      } finally {
+        running = false;
       }
     }
-    void load();
-    const timer = window.setInterval(() => void load(), 8000);
+    const stop = pollWhileVisible(() => void load(), 8000);
     return () => {
       controller.abort();
-      window.clearInterval(timer);
+      stop();
     };
   }, [
     accessToken,
@@ -262,6 +289,7 @@ function ExternalPaymentPanelInner({
     destinationPath,
     organizationSettings,
     allowUpload,
+    focusedProofId,
   ]);
   useEffect(
     () => () => {
@@ -295,10 +323,7 @@ function ExternalPaymentPanelInner({
     const data = new FormData(form);
     data.set("targetType", targetType);
     data.set("targetId", targetId);
-    if (
-      !prepared ||
-      !paymentPreparationActive(prepared.expiresAt, Date.now())
-    ) {
+    if (!prepared || !preparationCurrent(prepared.expiresAt)) {
       setError(
         "La preparación del pago venció. Si ya transferiste, no vuelvas a pagar; contacta al responsable para resolverlo. Conserva la captura y el número de operación.",
       );
@@ -345,14 +370,49 @@ function ExternalPaymentPanelInner({
       setPrepared(null);
     });
   }
-  if (!enabled) return reservationAmounts ?? null;
+  function correct(event: FormEvent<HTMLFormElement>, proof: ExternalProof) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const image = data.get("file");
+    const validation = proofImageError(image instanceof File ? image : null);
+    if (validation) {
+      setError(validation);
+      return;
+    }
+    const idempotency =
+      correctionKeys.current.get(proof.id) ?? crypto.randomUUID();
+    correctionKeys.current.set(proof.id, idempotency);
+    void mutate(async () => {
+      const revised = await apiRequest<ExternalProof>(
+        `/external-payments/${proof.id}/correction`,
+        accessToken,
+        {
+          method: "POST",
+          headers: { "Idempotency-Key": idempotency },
+          body: data,
+        },
+      );
+      correctionKeys.current.delete(proof.id);
+      if (focusedProofId) {
+        setProofs((items) => [...items, revised]);
+        setActiveProofId(revised.id);
+      }
+      form.reset();
+    });
+  }
+  if (!enabled && !focusedProofId) return reservationAmounts ?? null;
+  const visibleProofs = activeProofId
+    ? proofs.filter((proof) => proof.id === activeProofId)
+    : proofs;
   const latestProof = [...proofs].sort(
     (a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt),
   )[0];
   const pending = proofs.some(
     (proof) =>
       (proof.ownPayment ?? !proof.canReview) &&
-      ["PENDING_REVIEW", "NEEDS_RESOLUTION"].includes(proof.status),
+      (["PENDING_REVIEW", "NEEDS_RESOLUTION"].includes(proof.status) ||
+        proof.canCorrect),
   );
   const preparedActive =
     allowUpload &&
@@ -394,12 +454,14 @@ function ExternalPaymentPanelInner({
             .join(" · ")}
         </p>
       )}
-      {!destination?.configured && (organizationSettings || !reviewer) && (
-        <p role="status">
-          El {recipientLabel} todavía debe configurar su cuenta receptora. No
-          realices la transferencia hasta verla aquí.
-        </p>
-      )}
+      {!focusedProofId &&
+        !destination?.configured &&
+        (organizationSettings || !reviewer) && (
+          <p role="status">
+            El {recipientLabel} todavía debe configurar su cuenta receptora. No
+            realices la transferencia hasta verla aquí.
+          </p>
+        )}
       {allowUpload && destination?.configured && !pending && (
         <form
           onChange={() => {
@@ -529,26 +591,32 @@ function ExternalPaymentPanelInner({
     <section
       className={`${styles.panel} ${compactReservation ? styles.compactReservation : ""} ${organizationSettings ? styles.accountPanel : targetType === "RESERVATION" ? styles.reservationPanel : ""} card`}
       aria-label={
-        reviewer ? "Revisión de pagos externos" : "Pago por Yape o Plin"
+        focusedProofId
+          ? "Detalle del comprobante"
+          : reviewer
+            ? "Revisión de pagos externos"
+            : "Pago por Yape o Plin"
       }
     >
-      <h3>
-        {!organizationSettings && targetType === "RESERVATION" && (
-          <CreditCard aria-hidden="true" size={22} />
-        )}
-        {organizationSettings
-          ? "Cuenta receptora del complejo"
-          : compactReservation
-            ? "Historial de pago"
-            : reviewer
-              ? matchPayment
-                ? "Cobros del partido"
-                : "Verificación de pago"
-              : allowUpload
-                ? "Paga con Yape o Plin"
-                : "Verificación de pago"}
-      </h3>
-      {!organizationSettings && (
+      {!focusedProofId && (
+        <h3>
+          {!organizationSettings && targetType === "RESERVATION" && (
+            <CreditCard aria-hidden="true" size={22} />
+          )}
+          {organizationSettings
+            ? "Cuenta receptora del complejo"
+            : compactReservation
+              ? "Historial de pago"
+              : reviewer
+                ? matchPayment
+                  ? "Cobros del partido"
+                  : "Verificación de pago"
+                : allowUpload
+                  ? "Paga con Yape o Plin"
+                  : "Verificación de pago"}
+        </h3>
+      )}
+      {!focusedProofId && !organizationSettings && (
         <p>
           {organizationSettings
             ? "Configura los datos que verán los jugadores antes de su primera reserva. Verifica el titular y celular antes de guardarlos."
@@ -585,7 +653,8 @@ function ExternalPaymentPanelInner({
           {error}
         </p>
       )}
-      {!organizationSettings &&
+      {!focusedProofId &&
+        !organizationSettings &&
         targetType !== "RESERVATION" &&
         proofs.length > 0 && (
           <dl className="reservationSummary">
@@ -764,49 +833,51 @@ function ExternalPaymentPanelInner({
       ) : (
         paymentControls
       )}
-      {!organizationSettings && targetType === "RESERVATION" && (
-        <>
-          <button
-            type="button"
-            className={styles.historyButton}
-            aria-label="Historial de estados"
-            data-status={latestProof?.status}
-            onClick={() => setHistoryOpen(true)}
-          >
-            {latestProof?.status === "CONFIRMED" ? (
-              <CheckCircle weight="fill" aria-hidden="true" />
-            ) : (
-              <ClockCounterClockwise aria-hidden="true" />
-            )}
-            <span className={styles.historyText}>
-              {latestProof
-                ? labels[latestProof.status]
-                : "Historial de estados"}
-              {latestProof && (
-                <small>
-                  {new Intl.NumberFormat("es-PE", {
-                    style: "currency",
-                    currency: latestProof.currency,
-                  }).format(latestProof.amountMinor / 100)}{" "}
-                  · {latestProof.method}
-                </small>
+      {!focusedProofId &&
+        !organizationSettings &&
+        targetType === "RESERVATION" && (
+          <>
+            <button
+              type="button"
+              className={styles.historyButton}
+              aria-label="Historial de estados"
+              data-status={latestProof?.status}
+              onClick={() => setHistoryOpen(true)}
+            >
+              {latestProof?.status === "CONFIRMED" ? (
+                <CheckCircle weight="fill" aria-hidden="true" />
+              ) : (
+                <ClockCounterClockwise aria-hidden="true" />
               )}
-            </span>
-            <span aria-hidden="true">›</span>
-          </button>
-          <ReservationHistory
-            open={historyOpen}
-            onClose={() => setHistoryOpen(false)}
-            reservationId={targetId}
-            accessToken={accessToken}
-            proofs={proofs}
-            onViewProof={viewProof}
-            busy={busy}
-          />
-        </>
-      )}
+              <span className={styles.historyText}>
+                {latestProof
+                  ? labels[latestProof.status]
+                  : "Historial de estados"}
+                {latestProof && (
+                  <small>
+                    {new Intl.NumberFormat("es-PE", {
+                      style: "currency",
+                      currency: latestProof.currency,
+                    }).format(latestProof.amountMinor / 100)}{" "}
+                    · {latestProof.method}
+                  </small>
+                )}
+              </span>
+              <span aria-hidden="true">›</span>
+            </button>
+            <ReservationHistory
+              open={historyOpen}
+              onClose={() => setHistoryOpen(false)}
+              reservationId={targetId}
+              accessToken={accessToken}
+              proofs={proofs}
+              onViewProof={viewProof}
+              busy={busy}
+            />
+          </>
+        )}
       {reservationAmounts}
-      {targetType === "RESERVATION" && proofs.length > 0 && (
+      {!focusedProofId && targetType === "RESERVATION" && proofs.length > 0 && (
         <h3>
           <FileText aria-hidden="true" size={22} />
           Comprobante
@@ -816,13 +887,22 @@ function ExternalPaymentPanelInner({
         aria-live="polite"
         className={targetType === "RESERVATION" ? styles.proofList : undefined}
       >
-        {proofs.map((proof) => (
+        {focusedProofId && !loadError && visibleProofs.length === 0 && (
+          <p>
+            {paymentsLoaded
+              ? "Comprobante no disponible."
+              : "Cargando comprobante…"}
+          </p>
+        )}
+        {visibleProofs.map((proof) => (
           <article key={proof.id} className="externalProof">
             <h4 data-status={proof.status}>
               {proof.status === "CONFIRMED" && (
                 <CheckCircle weight="fill" aria-hidden="true" />
               )}
-              {labels[proof.status]}
+              {proof.status === "CORRECTION_REQUIRED" && proof.observationCount
+                ? `Observado ${proof.observationCount}/3`
+                : labels[proof.status]}
             </h4>
             <dl className={styles.proofDetails}>
               <dt>Importe</dt>
@@ -867,6 +947,40 @@ function ExternalPaymentPanelInner({
                 . Si vence el horario retenido, el pago requiere resolución.
               </p>
             )}
+            {proof.status === "NEEDS_RESOLUTION" && (
+              <p className={styles.help}>
+                El responsable debe verificar el abono. No vuelvas a transferir.
+                El horario o cupo no está garantizado.
+              </p>
+            )}
+            {proof.canCorrect && (
+              <form onSubmit={(event) => correct(event, proof)}>
+                <p className={styles.help}>
+                  {proof.observationCount === 3
+                    ? "Esta es tu última corrección. "
+                    : ""}
+                  Adjunta otra captura de la misma transferencia antes del{" "}
+                  {new Date(proof.reviewExpiresAt).toLocaleString("es-PE", {
+                    timeZone: "America/Lima",
+                  })}
+                  . No vuelvas a pagar.
+                </p>
+                <label>
+                  Nueva imagen del comprobante
+                  <input
+                    name="file"
+                    type="file"
+                    accept="image/png,image/jpeg"
+                    required
+                    onChange={() => correctionKeys.current.delete(proof.id)}
+                  />
+                </label>
+                <button className="primary" type="submit" disabled={busy}>
+                  <UploadSimple size={20} aria-hidden="true" /> Volver a
+                  adjuntar
+                </button>
+              </form>
+            )}
             {!proof.hasImage && (
               <p className="muted">
                 La captura ya no está disponible por la política de
@@ -880,9 +994,8 @@ function ExternalPaymentPanelInner({
                 type="button"
                 onClick={() => viewProof(proof)}
               >
-                <FileText aria-hidden="true" />
+                <Eye size={20} aria-hidden="true" />
                 Ver comprobante
-                <ArrowSquareOut aria-hidden="true" />
               </button>
             )}
             {proof.canReview &&
@@ -908,29 +1021,62 @@ function ExternalPaymentPanelInner({
                 >
                   <label>
                     Decisión
-                    <select name="decision">
+                    <select
+                      name="decision"
+                      required
+                      value={reviewDecision[proof.id] ?? ""}
+                      onChange={(event) =>
+                        setReviewDecision((current) => ({
+                          ...current,
+                          [proof.id]: event.target.value,
+                        }))
+                      }
+                    >
+                      <option value="" disabled>
+                        Selecciona una decisión
+                      </option>
                       {proof.status === "NEEDS_RESOLUTION" ? (
                         <option value="REJECTED">
-                          Cerrar incidencia sin confirmar reserva
+                          Cerrar incidencia sin confirmar{" "}
+                          {matchPayment ? "cupo" : "reserva"}
                         </option>
                       ) : (
                         <>
                           <option value="CONFIRMED">
                             Confirmar pago verificado
                           </option>
-                          <option value="CORRECTION_REQUIRED">
-                            Pedir corrección
-                          </option>
-                          <option value="REJECTED">Rechazar</option>
+                          {(proof.observationCount ?? 0) >= 3 ? (
+                            <option value="NEEDS_RESOLUTION">
+                              Pasar a revisión manual
+                            </option>
+                          ) : (
+                            <>
+                              <option value="CORRECTION_REQUIRED">
+                                Observar comprobante
+                              </option>
+                              <option value="REJECTED">Rechazar</option>
+                            </>
+                          )}
                         </>
                       )}
                     </select>
                   </label>
+                  {reviewDecision[proof.id] === "CONFIRMED" && (
+                    <label className={styles.methodChoice}>
+                      <input type="checkbox" required />
+                      Verifiqué el abono en los movimientos de la cuenta
+                      receptora.
+                    </label>
+                  )}
                   <label>
                     Motivo de la decisión
-                    <textarea name="note" required maxLength={500} />
+                    <textarea
+                      name="note"
+                      required={reviewDecision[proof.id] !== "CONFIRMED"}
+                      maxLength={500}
+                    />
                   </label>
-                  <button type="submit" disabled={busy}>
+                  <button className="primary" type="submit" disabled={busy}>
                     Registrar decisión
                   </button>
                 </form>

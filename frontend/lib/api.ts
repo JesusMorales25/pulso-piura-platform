@@ -30,7 +30,9 @@ export async function apiRequest<T>(
   const send = (token: string | null) =>
     fetch(`${apiBase}${path}`, {
       ...init,
-      signal: init.signal ?? AbortSignal.timeout(15_000),
+      signal: init.signal
+        ? AbortSignal.any([init.signal, AbortSignal.timeout(15_000)])
+        : AbortSignal.timeout(15_000),
       headers: {
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...(init.body && !isFormData
@@ -50,7 +52,7 @@ export async function apiRequest<T>(
       );
     }
     throw new Error(
-      "No pudimos conectar con el servicio. Verifica que el backend esté iniciado.",
+      "No pudimos conectar con Pulso Piura. Revisa tu conexión y vuelve a intentar.",
     );
   }
   if (response.status === 401) {

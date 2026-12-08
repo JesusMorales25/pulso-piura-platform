@@ -1,0 +1,30 @@
+.page {
+  display: grid;
+  gap: 20px;
+}
+:global(#main-content) > .page {
+  width: min(
+    800px,
+    calc(100% - var(--safe-page-left) - var(--safe-page-right))
+  );
+  margin-inline: auto;
+}
+.header {
+  display: grid;
+  gap: 12px;
+}
+.header :is(p, h1) {
+  margin: 0;
+}
+.header :is(a, h1) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.header h1 svg {
+  color: var(--cyan);
+  flex: none;
+}
+.header a {
+  justify-self: start;
+}

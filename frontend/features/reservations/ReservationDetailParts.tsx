@@ -109,11 +109,11 @@ export function ReservationAmounts({
           },
         ].map(({ label, value, Icon }) => (
           <div key={label}>
-            <Icon aria-hidden="true" />
-            <div>
-              <dt>{label}</dt>
-              <dd>{money(value)}</dd>
-            </div>
+            <dt>
+              <Icon aria-hidden="true" />
+              {label}
+            </dt>
+            <dd>{money(value)}</dd>
           </div>
         ))}
       </dl>

@@ -8,6 +8,49 @@ servers:
 security:
   - bearer: []
 paths:
+  /me/payment-notices:
+    get:
+      description: Últimos 40 avisos visibles al usuario, dentro de los últimos 30 días. Respuesta no almacenable.
+      responses:
+        '200':
+          description: Avisos más recientes primero y cantidad de avisos no leídos que siguen visibles.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, unread]
+                properties:
+                  unread: {type: integer, minimum: 0}
+                  items:
+                    type: array
+                    maxItems: 40
+                    items:
+                      type: object
+                      required: [id, targetType, targetId, proofId, action, observationCount, occurredAt, read]
+                      properties:
+                        id: {type: string, format: uuid}
+                        targetType: {type: string, enum: [RESERVATION, MATCH]}
+                        targetId: {type: string, format: uuid}
+                        proofId: {type: string, format: uuid}
+                        observationCount: {type: integer, minimum: 0, maximum: 3}
+                        action:
+                          type: string
+                          enum: [PROOF_SUBMITTED, CONFIRMED, CORRECTION_REQUIRED, REJECTED, NEEDS_RESOLUTION]
+                        occurredAt: {type: string, format: date-time}
+                        read: {type: boolean}
+        '401': {description: Sesión requerida}
+  /me/payment-notices/{id}/read:
+    put:
+      description: Marca como leído solo para la identidad autenticada; no altera el pago. Idempotente.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: string, format: uuid}
+      responses:
+        '204': {description: Aviso marcado como leído}
+        '401': {description: Sesión requerida}
+        '404': {description: Aviso inexistente o no visible para este usuario}
   /external-payments/capabilities:
     get:
       security: []
@@ -210,6 +253,29 @@ paths:
               schema: {type: string, format: binary}
         '403': {description: Sin acceso al comprobante}
         '404': {description: No existe o fue retirada por conservación}
+  /external-payments/{proofId}/correction:
+    post:
+      description: Solo el pagador puede corregir la versión observada más reciente. No crea otro cobro ni renueva el plazo.
+      parameters:
+        - $ref: '#/components/parameters/proofId'
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: {type: string, maxLength: 100}
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: {type: string, format: binary}
+      responses:
+        '200': {description: Nueva versión del mismo comprobante, pendiente de revisar}
+        '400': {description: Captura inválida}
+        '403': {description: Solo quien envió el comprobante puede corregirlo}
+        '409': {description: Comprobante vencido, reemplazado o no observado}
   /external-payments/{proofId}/decision:
     parameters:
       - $ref: '#/components/parameters/proofId'
@@ -223,7 +289,7 @@ paths:
               type: object
               required: [decision]
               properties:
-                decision: {type: string, enum: [CONFIRMED, REJECTED, CORRECTION_REQUIRED]}
+                decision: {type: string, enum: [CONFIRMED, REJECTED, CORRECTION_REQUIRED, NEEDS_RESOLUTION]}
                 note: {type: string, maxLength: 1000, description: Obligatoria para rechazo o corrección}
       responses:
         '200':
@@ -281,6 +347,8 @@ components:
             currency: {type: string, const: PEN}
             method: {type: string, enum: [YAPE, PLIN]}
             plan: {type: string, enum: [FULL, DEPOSIT, BALANCE]}
+            observationCount: {type: integer, minimum: 0, maximum: 3}
+            canCorrect: {type: boolean}
             status: {type: string, enum: [PENDING_REVIEW, CONFIRMED, REJECTED, CORRECTION_REQUIRED, NEEDS_RESOLUTION]}
             reference: {type: [string, 'null']}
             holderName: {type: string}

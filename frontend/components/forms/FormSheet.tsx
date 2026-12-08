@@ -1,5 +1,6 @@
 "use client";
 
+import { X } from "@phosphor-icons/react";
 import { ReactNode, useEffect, useId, useRef } from "react";
 
 /** Keep children mounted so closing the sheet preserves unfinished input. */
@@ -68,7 +69,7 @@ export function FormSheet({
           aria-label="Cerrar formulario"
           onClick={onClose}
         >
-          ×
+          <X size={20} weight="bold" aria-hidden="true" />
         </button>
       </header>
       <div className="resourceFormSheetBody">{children}</div>

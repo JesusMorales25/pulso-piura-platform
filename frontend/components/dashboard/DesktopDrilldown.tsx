@@ -15,6 +15,7 @@ export function DesktopDrilldown({
   const listRef = useRef<HTMLDivElement>(null);
   const detailRef = useRef<HTMLDivElement>(null);
   const lastListFocus = useRef<HTMLElement | null>(null);
+  const lastDetailFocus = useRef<HTMLElement | null>(null);
   const previousSelected = useRef(selected);
 
   useEffect(() => {
@@ -52,7 +53,10 @@ export function DesktopDrilldown({
           ?.focus();
       } else if (
         media.matches &&
-        document.activeElement?.hasAttribute("data-drilldown-back")
+        (document.activeElement?.hasAttribute("data-drilldown-back") ||
+          // CSS can hide the focused back button before the media event arrives.
+          (document.activeElement === document.body &&
+            lastDetailFocus.current?.hasAttribute("data-drilldown-back")))
       ) {
         listRef.current
           ?.querySelector<HTMLElement>('[aria-current="true"]')
@@ -75,11 +79,19 @@ export function DesktopDrilldown({
         data-drilldown-list
         onFocusCapture={(event) => {
           lastListFocus.current = event.target as HTMLElement;
+          lastDetailFocus.current = null;
         }}
       >
         {list}
       </div>
-      <div ref={detailRef} className={styles.detail} data-drilldown-detail>
+      <div
+        ref={detailRef}
+        className={styles.detail}
+        data-drilldown-detail
+        onFocusCapture={(event) => {
+          lastDetailFocus.current = event.target as HTMLElement;
+        }}
+      >
         {selected ? (
           detail
         ) : (

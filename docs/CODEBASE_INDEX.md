@@ -3,8 +3,8 @@
 > Generado automaticamente. No editar a mano.
 > Actualizar: powershell -ExecutionPolicy Bypass -File scripts/update-codebase-index.ps1
 
-- Huella del inventario: b54791143ef84486
-- Archivos indexados: 746
+- Huella del inventario: 181577e4f4267897
+- Archivos indexados: 741
 - Excluye .env, node_modules, .next, target, build, Git y artefactos temporales.
 
 ## Uso
@@ -55,6 +55,7 @@
 - /admin/[orgId] -> frontend/app/admin/[orgId]/page.tsx
 - /auth/callback -> frontend/app/auth/callback/page.tsx
 - /canchas -> frontend/app/canchas/page.tsx
+- /comprobantes/[id] -> frontend/app/comprobantes/[id]/page.tsx
 - /crear -> frontend/app/crear/page.tsx
 - /informacion/[section] -> frontend/app/informacion/[section]/page.tsx
 - /invitaciones/[invitationId] -> frontend/app/invitaciones/[invitationId]/page.tsx
@@ -84,8 +85,9 @@
 - home (15): FeaturedMatchCard.module.css, FeaturedMatchCard.tsx, FeaturedMatchCardV2.module.css, FeaturedMatchCardV2.tsx, HomeDashboard.tsx, HomeModeSwitch.tsx, HomeVenuePreview.tsx, MatchDiscoveryPanel.tsx, NextMatchCard.module.css, NextMatchCard.tsx, ThirdTimeHero.module.css, ThirdTimeHero.tsx, ThirdTimeSection.module.css, ThirdTimeSection.tsx, VenueAgendaPanel.tsx
 - matches (19): DemoMatchBuilder.tsx, DemoMatchDetail.tsx, draft.ts, MatchBuilder.tsx, MatchCatalog.tsx, MatchCheckInScanner.tsx, MatchCreationWorkspace.tsx, MatchDetail.tsx, MatchInvitationAcceptance.tsx, MatchOrganizerDashboard.module.css, MatchOrganizerDashboard.tsx, MatchQrPass.tsx, mobile-checkout.ts, MobileMatchCheckout.tsx, MyMatchParticipations.module.css, MyMatchParticipations.tsx, organizer-summary.ts, presentation.ts, types.ts
 - navigation (3): AppNavigation.tsx, LocationProvider.tsx, LocationSelector.tsx
+- notifications (2): PaymentNotices.module.css, PaymentNotices.tsx
 - organizations (9): EnabledCourts.tsx, InvitationAcceptance.tsx, OrganizationAdmin.tsx, OrganizationWorkspace.tsx, PlatformRequestsDashboard.module.css, PlatformRequestsDashboard.tsx, PlatformUserDirectory.module.css, PlatformUserDirectory.tsx, user-directory.ts
-- payments (3): ExternalPaymentPanel.module.css, ExternalPaymentPanel.tsx, proof-validation.ts
+- payments (5): ExternalPaymentPanel.module.css, ExternalPaymentPanel.tsx, proof-validation.ts, ProofDetail.module.css, ProofDetail.tsx
 - reservations (23): MyReservations.tsx, OrganizationReservations.module.css, OrganizationReservations.tsx, OrganizationSchedule.tsx, payment-options.ts, PlayerReservationOverview.module.css, PlayerReservationOverview.tsx, presentation.ts, ReservationCheckInScanner.tsx, ReservationCheckout.module.css, ReservationCheckout.tsx, ReservationCourtPhoto.tsx, ReservationDetail.module.css, ReservationDetailParts.tsx, ReservationDrilldown.module.css, ReservationHistory.module.css, ReservationHistory.tsx, ReservationListCard.module.css, ReservationListCard.tsx, ReservationQrPass.tsx, types.ts, useReservationDashboard.ts, VenueOwnerReservationsDashboard.tsx
 - venues (9): AvailabilityAdmin.tsx, CourtPhotos.module.css, CourtPhotos.tsx, PublicVenueCatalog.tsx, VenueAdmin.tsx, VenueBookingCard.module.css, VenueBookingCard.tsx, VenueScheduleDialog.module.css, VenueScheduleDialog.tsx
 
@@ -108,11 +110,11 @@
 - media: 5 clases, 1 pruebas.
 - organizations: 22 clases, 7 pruebas.
 - partners: 2 clases, 2 pruebas.
-- payments: 24 clases, 10 pruebas.
+- payments: 28 clases, 10 pruebas.
 - profiles: 7 clases, 1 pruebas.
 - reservations: 49 clases, 14 pruebas.
 - shared: 7 clases, 3 pruebas.
-- venues: 47 clases, 12 pruebas.
+- venues: 48 clases, 13 pruebas.
 
 ### Controladores y endpoints declarados
 
@@ -125,8 +127,9 @@
 - /api/v1/organizations/{organizationId} | backend/src/main/java/com/pulsopiura/platform/organizations/api/OrganizationOperationsController.java | GET /overview; GET /staff; GET /schedule
 - /api/v1/platform/organizations | backend/src/main/java/com/pulsopiura/platform/organizations/api/PlatformOrganizationAdminController.java | GET; POST /{organizationId}/owners; DELETE /{organizationId}/owners/{userId}
 - sin prefijo | backend/src/main/java/com/pulsopiura/platform/partners/api/PartnerBusinessController.java | GET /api/v1/businesses; GET /api/v1/businesses/{businessId}/image; GET /api/v1/platform/businesses; GET /api/v1/platform/businesses/{businessId}/image; POST /api/v1/platform/businesses; PUT /api/v1/platform/businesses/{businessId}; PUT
-- /api/v1/external-payments | backend/src/main/java/com/pulsopiura/platform/payments/api/ExternalPaymentController.java | GET /capabilities; GET /destination; GET /preparation; POST /prepare; PUT /destination; GET /history; GET; POST; POST /{proofId}/decision; GET
+- /api/v1/external-payments | backend/src/main/java/com/pulsopiura/platform/payments/api/ExternalPaymentController.java | GET /capabilities; GET /destination; GET /preparation; POST /prepare; PUT /destination; GET /history; GET; POST; POST; POST /{proofId}/decision; GET
 - /api/v1/organizations/{organizationId}/external-payment-destination | backend/src/main/java/com/pulsopiura/platform/payments/api/OrganizationExternalPaymentController.java | GET; PUT
+- /api/v1/me/payment-notices | backend/src/main/java/com/pulsopiura/platform/payments/api/PaymentNoticeController.java | GET; PUT /{id}/read
 - /api/v1/payment-orders | backend/src/main/java/com/pulsopiura/platform/payments/api/PaymentOrderController.java | GET /capabilities; GET; GET /{orderId}; POST; POST /{orderId}/simulate
 - /api/v1/spaces/{spaceId}/bookable-slots | backend/src/main/java/com/pulsopiura/platform/reservations/api/BookableAvailabilityController.java | GET
 - /api/v1/me/reservations | backend/src/main/java/com/pulsopiura/platform/reservations/api/MyReservationController.java | GET
@@ -182,6 +185,9 @@
 - backend/src/main/resources/db/migration/V37__reservation_payment_confirmation_state.sql
 - backend/src/main/resources/db/migration/V38__external_payment_recovery.sql
 - backend/src/main/resources/db/migration/V39__court_photos_and_visual_assets.sql
+- backend/src/main/resources/db/migration/V40__payment_notice_reads.sql
+- backend/src/main/resources/db/migration/V41__external_payment_corrections.sql
+- backend/src/main/resources/db/migration/V42__public_venue_catalog_district_index.sql
 
 ## Operacion y validacion
 
