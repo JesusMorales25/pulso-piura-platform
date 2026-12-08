@@ -17,7 +17,8 @@ public final class ExternalPaymentModels {
     public enum Decision {
         CONFIRMED,
         REJECTED,
-        CORRECTION_REQUIRED
+        CORRECTION_REQUIRED,
+        NEEDS_RESOLUTION
     }
 
     public record Preparation(
@@ -74,7 +75,9 @@ public final class ExternalPaymentModels {
             String reviewNote,
             boolean canReview,
             boolean hasImage,
-            boolean ownPayment) {}
+            boolean ownPayment,
+            int observationCount,
+            boolean canCorrect) {}
 
     public record Proof(
             UUID id,
@@ -98,8 +101,62 @@ public final class ExternalPaymentModels {
             Instant createdAt,
             Instant reviewExpiresAt,
             Instant reviewedAt,
-            String reviewNote) {
+            String reviewNote,
+            int observationCount) {
+        public Proof(
+                UUID id,
+                TargetType targetType,
+                UUID targetId,
+                UUID receiverId,
+                UUID payerUserId,
+                String payerName,
+                long amountMinor,
+                String method,
+                String plan,
+                String status,
+                String reference,
+                String holderName,
+                String phone,
+                String storageKey,
+                String sha256,
+                long sizeBytes,
+                String idempotencyKey,
+                UUID ledgerOrderId,
+                Instant createdAt,
+                Instant reviewExpiresAt,
+                Instant reviewedAt,
+                String reviewNote) {
+            this(
+                    id,
+                    targetType,
+                    targetId,
+                    receiverId,
+                    payerUserId,
+                    payerName,
+                    amountMinor,
+                    method,
+                    plan,
+                    status,
+                    reference,
+                    holderName,
+                    phone,
+                    storageKey,
+                    sha256,
+                    sizeBytes,
+                    idempotencyKey,
+                    ledgerOrderId,
+                    createdAt,
+                    reviewExpiresAt,
+                    reviewedAt,
+                    reviewNote,
+                    0);
+        }
+
         public ProofView view(boolean reviewer, UUID actor) {
+            return view(reviewer, actor, false);
+        }
+
+        public ProofView view(boolean reviewer, UUID actor, boolean canCorrect) {
             return new ProofView(
                     id,
                     targetType,
@@ -120,7 +177,9 @@ public final class ExternalPaymentModels {
                     reviewNote,
                     reviewer,
                     storageKey != null,
-                    payerUserId.equals(actor));
+                    payerUserId.equals(actor),
+                    observationCount,
+                    canCorrect);
         }
     }
 }

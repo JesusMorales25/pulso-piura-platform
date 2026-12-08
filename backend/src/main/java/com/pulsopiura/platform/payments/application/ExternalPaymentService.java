@@ -5,13 +5,15 @@ import com.pulsopiura.platform.payments.application.port.PaymentProofStorage;
 import com.pulsopiura.platform.payments.domain.*;
 import com.pulsopiura.platform.payments.infrastructure.persistence.ExternalPaymentStore;
 import com.pulsopiura.platform.reservations.application.ReservationConflictException;
-import java.time.Instant;
-import java.util.*;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.*;
+
+import java.time.Instant;
+import java.util.*;
 
 @Service
 public class ExternalPaymentService {
@@ -61,8 +63,7 @@ public class ExternalPaymentService {
         store.lockPayer(actor);
         var context = targets.resolve(type, id, actor, true);
         for (var proof : store.list(type, id)) {
-            if (proof.payerUserId().equals(actor)
-                    && Set.of("PENDING_REVIEW", "NEEDS_RESOLUTION").contains(proof.status()))
+            if (proof.payerUserId().equals(actor) && blocksNewTransfer(proof))
                 throw new ReservationConflictException(
                         "Ya tienes un comprobante pendiente; no vuelvas a transferir");
         }
@@ -206,21 +207,13 @@ public class ExternalPaymentService {
         var replay = store.replay(actor, key);
         if (replay.isEmpty()) {
             for (var prior : store.list(type, id)) {
-                if (prior.payerUserId().equals(actor)
-                        && Set.of("PENDING_REVIEW", "NEEDS_RESOLUTION").contains(prior.status()))
+                if (prior.payerUserId().equals(actor) && blocksNewTransfer(prior))
                     throw new ReservationConflictException(
-                            "Ya tienes un comprobante pendiente; consulta su estado antes de enviar otro");
+                            "Ya tienes un comprobante pendiente; consulta su estado antes de enviar"
+                                + " otro");
             }
         }
-        var uploaded = images.store(input);
-        // Files are not transactional: register cleanup before any further database work.
-        TransactionSynchronizationManager.registerSynchronization(
-                new TransactionSynchronization() {
-                    @Override
-                    public void afterCompletion(int status) {
-                        if (status != STATUS_COMMITTED) images.delete(uploaded.key());
-                    }
-                });
+        var uploaded = storeImage(input);
         if (replay.isPresent()) {
             images.delete(uploaded.key());
             var p = replay.get();
@@ -246,7 +239,8 @@ public class ExternalPaymentService {
                             "Ya tienes un comprobante pendiente de revisión");
                 // Keep evidence of transferred money even after the hold has expired.
                 throw new ReservationConflictException(
-                        "El comprobante anterior venció; el receptor debe resolverlo antes de otro pago");
+                        "El comprobante anterior venció; el receptor debe resolverlo antes de otro"
+                            + " pago");
             }
         }
         var recipient =
@@ -259,7 +253,8 @@ public class ExternalPaymentService {
                 .version()
                 .equals(required(destinationVersion, 64, "Versión de la cuenta receptora")))
             throw new ReservationConflictException(
-                    "La cuenta receptora cambió. No vuelvas a transferir; contacta al receptor para revisar el pago.");
+                    "La cuenta receptora cambió. No vuelvas a transferir; contacta al receptor para"
+                        + " revisar el pago.");
         if ((method == PaymentMethod.YAPE && !recipient.yapeEnabled())
                 || (method == PaymentMethod.PLIN && !recipient.plinEnabled()))
             throw new ReservationConflictException("El método no está habilitado por el receptor");
@@ -268,7 +263,8 @@ public class ExternalPaymentService {
                     "La referencia ya fue registrada para este receptor");
         if (store.imageExists(recipient.phone(), uploaded.sha256(), actor, type, id))
             throw new ReservationConflictException(
-                    "Esta imagen coincide con un comprobante ya registrado para el receptor. No se creó otro pago; revisa tus comprobantes o contacta al receptor");
+                    "Esta imagen coincide con un comprobante ya registrado para el receptor. No se"
+                        + " creó otro pago; revisa tus comprobantes o contacta al receptor");
         Instant start =
                 type == TargetType.MATCH
                         ? context.match().startsAt()
@@ -308,6 +304,103 @@ public class ExternalPaymentService {
     }
 
     @Transactional
+    public ProofView correct(UUID actor, UUID predecessorId, String key, byte[] input) {
+        requireEnabled();
+        key = required(key, 100, "Idempotency-Key");
+        store.lockPayer(actor);
+        var prior = store.get(predecessorId);
+        if (!prior.payerUserId().equals(actor))
+            throw new AccessDeniedException("Solo quien envió el pago puede corregirlo");
+        var context = targets.resolveOwnEvidence(prior, actor, true);
+        prior = store.get(predecessorId);
+        var replay = store.replay(actor, key);
+        if (replay.isPresent()) {
+            var revision = replay.get();
+            if (!store.replaces(revision.id(), predecessorId))
+                throw new ReservationConflictException(
+                        "La clave ya se utilizó para otro comprobante");
+            var uploaded = storeImage(input);
+            images.delete(uploaded.key());
+            if (!revision.sha256().equals(uploaded.sha256()))
+                throw new ReservationConflictException("La clave ya se utilizó con otra imagen");
+            return view(revision, targets.reviewer(context, actor), actor);
+        }
+        Instant now = Instant.now();
+        if (!canCorrect(prior, actor))
+            throw new ReservationConflictException(
+                    "Este comprobante ya fue corregido o venció. No vuelvas a transferir.");
+        var uploaded = storeImage(input);
+        if (store.imageExists(
+                prior.phone(), uploaded.sha256(), actor, prior.targetType(), prior.targetId()))
+            throw new ReservationConflictException(
+                    "Esta imagen ya corresponde a otro pago registrado");
+        var revision =
+                new Proof(
+                        UUID.randomUUID(),
+                        prior.targetType(),
+                        prior.targetId(),
+                        prior.receiverId(),
+                        actor,
+                        prior.payerName(),
+                        prior.amountMinor(),
+                        prior.method(),
+                        prior.plan(),
+                        "PENDING_REVIEW",
+                        prior.reference(),
+                        prior.holderName(),
+                        prior.phone(),
+                        uploaded.key(),
+                        uploaded.sha256(),
+                        uploaded.sizeBytes(),
+                        key,
+                        prior.ledgerOrderId(),
+                        now,
+                        prior.reviewExpiresAt(),
+                        null,
+                        null,
+                        prior.observationCount());
+        store.save(revision);
+        store.linkCorrection(revision.id(), prior.id());
+        store.audit(
+                revision.id(),
+                revision.targetType(),
+                revision.targetId(),
+                actor,
+                "PROOF_SUBMITTED",
+                null);
+        return view(revision, targets.reviewer(context, actor), actor);
+    }
+
+    private PaymentProofStorage.StoredProof storeImage(byte[] input) {
+        var uploaded = images.store(input);
+        TransactionSynchronizationManager.registerSynchronization(
+                new TransactionSynchronization() {
+                    @Override
+                    public void afterCompletion(int status) {
+                        if (status != STATUS_COMMITTED) images.delete(uploaded.key());
+                    }
+                });
+        return uploaded;
+    }
+
+    private boolean canCorrect(Proof p, UUID actor) {
+        return p.payerUserId().equals(actor)
+                && "CORRECTION_REQUIRED".equals(p.status())
+                && Instant.now().isBefore(p.reviewExpiresAt())
+                && !store.hasReplacement(p.id());
+    }
+
+    private boolean blocksNewTransfer(Proof p) {
+        return Set.of("PENDING_REVIEW", "NEEDS_RESOLUTION").contains(p.status())
+                || ("REJECTED".equals(p.status()) && p.observationCount() == 3)
+                || ("CORRECTION_REQUIRED".equals(p.status()) && !store.hasReplacement(p.id()));
+    }
+
+    private ProofView view(Proof p, boolean reviewer, UUID actor) {
+        return p.view(reviewer, actor, canCorrect(p, actor));
+    }
+
+    @Transactional
     public List<HistoryEvent> history(UUID actor, TargetType type, UUID id) {
         var visible =
                 list(actor, type, id).stream()
@@ -331,7 +424,7 @@ public class ExternalPaymentService {
         for (var proof : store.list(type, id)) {
             if (!reviewer && !proof.payerUserId().equals(actor)) continue;
             expire(proof, actor, Instant.now());
-            result.add(store.get(proof.id()).view(reviewer, actor));
+            result.add(view(store.get(proof.id()), reviewer, actor));
         }
         return result;
     }
@@ -351,13 +444,31 @@ public class ExternalPaymentService {
         if (!Set.of("PENDING_REVIEW", "NEEDS_RESOLUTION").contains(proof.status()))
             throw new ReservationConflictException("El comprobante ya fue revisado");
         Instant now = Instant.now();
+        if ("NEEDS_RESOLUTION".equals(proof.status()) && decision != Decision.REJECTED)
+            throw new ReservationConflictException(
+                    "Ya está en revisión manual; no se puede confirmar el horario ni pedir otra"
+                        + " corrección");
+        if (decision == Decision.CORRECTION_REQUIRED && proof.observationCount() >= 3)
+            throw new ReservationConflictException(
+                    "Ya se usaron las tres observaciones. Confirma el abono o deriva a revisión"
+                        + " manual.");
+        if (decision == Decision.REJECTED
+                && "PENDING_REVIEW".equals(proof.status())
+                && proof.observationCount() >= 3)
+            throw new ReservationConflictException(
+                    "Deriva la última corrección a revisión manual antes de cerrar el caso");
+        if (decision == Decision.NEEDS_RESOLUTION && proof.observationCount() < 3)
+            throw new ReservationConflictException(
+                    "La derivación manual está disponible tras la última corrección");
         String status = decision.name();
+        if (decision == Decision.CORRECTION_REQUIRED && !now.isBefore(proof.reviewExpiresAt()))
+            status = "NEEDS_RESOLUTION";
         if (decision == Decision.CONFIRMED && !targets.confirm(context, proof, actor, now))
             status = "NEEDS_RESOLUTION";
-        if (!"CONFIRMED".equals(status)) targets.release(proof, now);
+        if (Set.of("REJECTED", "NEEDS_RESOLUTION").contains(status)) targets.release(proof, now);
         store.decide(id, status, note, now);
         store.audit(id, proof.targetType(), proof.targetId(), actor, status, note);
-        return store.get(id).view(true, actor);
+        return view(store.get(id), true, actor);
     }
 
     @Transactional(readOnly = true)
@@ -373,13 +484,25 @@ public class ExternalPaymentService {
         return images.read(p.storageKey());
     }
 
+    @Transactional
+    public void expireIfDue(UUID proofId) {
+        if (!enabled()) return;
+        var initial = store.get(proofId);
+        targets.resolveOwnEvidence(initial, initial.payerUserId(), true);
+        expire(store.get(proofId), null, Instant.now());
+    }
+
     private void expire(Proof proof, UUID actor, Instant now) {
-        if ("PENDING_REVIEW".equals(proof.status()) && !now.isBefore(proof.reviewExpiresAt())) {
+        if (!now.isBefore(proof.reviewExpiresAt())
+                && ("PENDING_REVIEW".equals(proof.status())
+                        || ("CORRECTION_REQUIRED".equals(proof.status())
+                                && !store.hasReplacement(proof.id())))) {
             targets.release(proof, now);
             store.decide(
                     proof.id(),
                     "NEEDS_RESOLUTION",
-                    "Venció el plazo de revisión; verificar el dinero recibido sin recuperar el cupo",
+                    "Venció el plazo de revisión; verificar el dinero recibido sin recuperar el"
+                        + " cupo",
                     now);
             store.audit(
                     proof.id(),

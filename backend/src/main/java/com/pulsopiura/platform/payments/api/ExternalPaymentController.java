@@ -4,15 +4,18 @@ import com.pulsopiura.platform.identity.application.CurrentUserService;
 import com.pulsopiura.platform.payments.application.ExternalPaymentModels.*;
 import com.pulsopiura.platform.payments.application.ExternalPaymentService;
 import com.pulsopiura.platform.payments.domain.*;
+
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
-import java.io.IOException;
-import java.util.*;
+
 import org.springframework.http.*;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
+import java.util.*;
 
 @RestController
 @RequestMapping("/api/v1/external-payments")
@@ -120,6 +123,18 @@ public class ExternalPaymentController {
                 key,
                 destinationVersion,
                 file.getBytes());
+    }
+
+    @PostMapping(value = "/{proofId}/correction", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ProofView correct(
+            @AuthenticationPrincipal Jwt jwt,
+            @PathVariable UUID proofId,
+            @RequestHeader("Idempotency-Key") String key,
+            @RequestPart MultipartFile file)
+            throws IOException {
+        if (file.getSize() > 5 * 1024 * 1024L)
+            throw new IllegalArgumentException("La imagen debe pesar como máximo 5 MB");
+        return payments.correct(users.provision(jwt).id(), proofId, key, file.getBytes());
     }
 
     @PostMapping("/{proofId}/decision")

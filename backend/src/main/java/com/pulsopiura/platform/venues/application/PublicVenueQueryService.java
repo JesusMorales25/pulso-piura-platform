@@ -1,18 +1,22 @@
 package com.pulsopiura.platform.venues.application;
 
 import com.pulsopiura.platform.organizations.application.OrganizationSettingsQuery;
+import com.pulsopiura.platform.shared.DistrictCatalog;
 import com.pulsopiura.platform.venues.domain.AvailabilityExceptionType;
 import com.pulsopiura.platform.venues.domain.VenueStatus;
 import com.pulsopiura.platform.venues.infrastructure.persistence.*;
-import java.time.*;
-import java.util.*;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.time.*;
+import java.util.*;
 
 @Service
 public class PublicVenueQueryService
         implements VenueSlotQuoteQuery, VenueAvailabilityQuery, VenueSpaceQuery {
     private final VenueRepository venues;
+    private final PublicVenueCatalogRepository catalog;
     private final SportSpaceRepository spaces;
     private final AvailabilityRuleRepository rules;
     private final AvailabilityExceptionRepository exceptions;
@@ -25,8 +29,10 @@ public class PublicVenueQueryService
             AvailabilityRuleRepository rules,
             AvailabilityExceptionRepository exceptions,
             AmenityService amenities,
-            OrganizationSettingsQuery organizationSettings) {
+            OrganizationSettingsQuery organizationSettings,
+            PublicVenueCatalogRepository catalog) {
         this.venues = venues;
+        this.catalog = catalog;
         this.spaces = spaces;
         this.rules = rules;
         this.exceptions = exceptions;
@@ -68,31 +74,10 @@ public class PublicVenueQueryService
         if (page < 0) throw new IllegalArgumentException("La página no puede ser negativa");
         if (size < 1 || size > 50)
             throw new IllegalArgumentException("El tamaño debe estar entre 1 y 50");
-        var normalizedDistrict = normalize(district);
-        var normalizedSport = normalize(sportCode);
-        var filtered =
-                venues.findAllByStatusOrderByNameAsc(VenueStatus.PUBLISHED).stream()
-                        .filter(
-                                venue ->
-                                        normalizedDistrict == null
-                                                || com.pulsopiura.platform.shared.DistrictCatalog
-                                                        .same(
-                                                                com.pulsopiura.platform.shared
-                                                                        .DistrictCatalog.canonical(
-                                                                        venue.districtCode()),
-                                                                com.pulsopiura.platform.shared
-                                                                        .DistrictCatalog.canonical(
-                                                                        district)))
-                        .filter(venue -> matchesSpaceFilter(venue, normalizedSport, date))
-                        .toList();
-        var offset = (long) page * size;
-        var from = (int) Math.min(offset, filtered.size());
-        var to = Math.min(from + size, filtered.size());
-        return new PublicVenueViews.VenuePage(
-                filtered.subList(from, to).stream().map(this::venueView).toList(),
-                page,
-                size,
-                filtered.size());
+        var canonicalDistrict = DistrictCatalog.canonical(district);
+        if (normalize(district) != null && canonicalDistrict == null)
+            return new PublicVenueViews.VenuePage(List.of(), page, size, 0);
+        return catalog.search(canonicalDistrict, normalize(sportCode), date, page, size);
     }
 
     @Transactional(readOnly = true)
@@ -207,18 +192,6 @@ public class PublicVenueQueryService
                 .flatMap(rule -> slotsFor(rule, date, timezone, activeExceptions).stream())
                 .sorted(Comparator.comparing(PublicVenueViews.Slot::startsAt))
                 .toList();
-    }
-
-    private boolean matchesSpaceFilter(VenueEntity venue, String sportCode, LocalDate date) {
-        if (sportCode == null && date == null) return true;
-        return publishedSpaces(venue).stream()
-                .filter(space -> sportCode == null || space.sportCode().name().equals(sportCode))
-                .anyMatch(space -> date == null || hasAvailableSlot(space, date));
-    }
-
-    private boolean hasAvailableSlot(SportSpaceEntity space, LocalDate date) {
-        var timezone = organizationSettings.requireActiveTimezone(space.organizationId());
-        return !availableSlots(space, date, timezone).isEmpty();
     }
 
     private List<PublicVenueViews.Slot> slotsFor(

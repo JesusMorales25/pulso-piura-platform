@@ -1,17 +1,21 @@
 package com.pulsopiura.platform.payments.infrastructure.persistence;
 
 import com.pulsopiura.platform.payments.application.ExternalPaymentModels.*;
+
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Repository;
+
 import java.sql.*;
 import java.time.Instant;
 import java.util.*;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.stereotype.Repository;
 
 @Repository
 public class ExternalPaymentStore {
     public List<HistoryEvent> history(TargetType type, UUID target) {
         return jdbc.query(
-                "select id,proof_id,action,note,occurred_at from app.external_payment_events where target_type=? and target_id=? and proof_id is not null order by occurred_at desc,id desc",
+                "select id,proof_id,action,note,occurred_at from app.external_payment_events where"
+                    + " target_type=? and target_id=? and proof_id is not null order by occurred_at"
+                    + " desc,id desc",
                 (row, index) ->
                         new HistoryEvent(
                                 row.getObject("id", UUID.class),
@@ -27,30 +31,65 @@ public class ExternalPaymentStore {
 
     public List<Proof> retentionCandidates(int days) {
         return jdbc.query(
-                "select * from app.external_payment_proofs where status in ('CONFIRMED','REJECTED') and storage_key is not null and reviewed_at < now() - (? * interval '1 day') order by reviewed_at limit 100",
+                """
+                select p.* from app.external_payment_proofs p
+                where p.status in ('CONFIRMED', 'REJECTED', 'CORRECTION_REQUIRED')
+                  and p.storage_key is not null
+                  and p.reviewed_at < now() - (? * interval '1 day')
+                  and (
+                    with recursive versions(id, status, reviewed_at) as (
+                      select p.id, p.status, p.reviewed_at
+                      union
+                      select child.id, child.status, child.reviewed_at
+                      from app.external_payment_proofs child
+                      join versions parent on child.supersedes_proof_id = parent.id
+                    )
+                    select coalesce(bool_and(
+                      leaf.status in ('CONFIRMED', 'REJECTED')
+                      and leaf.reviewed_at is not null
+                      and leaf.reviewed_at < now() - (? * interval '1 day')
+                    ), false)
+                    from versions leaf
+                    where not exists (
+                      select 1 from app.external_payment_proofs child
+                      where child.supersedes_proof_id = leaf.id
+                    )
+                  )
+                order by p.reviewed_at, p.id
+                limit 100
+                """,
                 this::map,
+                days,
                 days);
     }
 
     @org.springframework.transaction.annotation.Transactional
     public void imageDeleted(Proof proof) {
-        jdbc.update(
-                "update app.external_payment_proofs set storage_key=null where id=? and status in ('CONFIRMED','REJECTED')",
-                proof.id());
-        audit(
-                proof.id(),
-                proof.targetType(),
-                proof.targetId(),
-                null,
-                "IMAGE_RETENTION_PURGED",
-                null);
+        int cleared =
+                jdbc.update(
+                        "update app.external_payment_proofs set storage_key=null"
+                                + " where id=? and storage_key=?"
+                                + " and status in ('CONFIRMED','REJECTED','CORRECTION_REQUIRED')",
+                        proof.id(),
+                        proof.storageKey());
+        if (cleared == 1)
+            audit(
+                    proof.id(),
+                    proof.targetType(),
+                    proof.targetId(),
+                    null,
+                    "IMAGE_RETENTION_PURGED",
+                    null);
     }
 
     public boolean imageExists(
             String phone, String hash, UUID actor, TargetType type, UUID target) {
         return Boolean.TRUE.equals(
                 jdbc.queryForObject(
-                        "select exists(select 1 from app.external_payment_proofs where phone=? and image_sha256=? and (status not in ('REJECTED','CORRECTION_REQUIRED') or payer_user_id<>? or target_type<>? or target_id<>?))",
+                        "select exists(select 1 from app.external_payment_proofs where phone=? and"
+                                + " image_sha256=? and (status not in"
+                                + " ('REJECTED','CORRECTION_REQUIRED') or payer_user_id<>? or"
+                                + " target_type<>? or target_id<>?))",
                         Boolean.class,
                         phone,
                         hash,
@@ -68,11 +107,11 @@ public class ExternalPaymentStore {
         var d = p.destination();
         jdbc.update(
                 """
-            insert into app.external_payment_preparations(payer_user_id,target_type,target_id,method,plan,amount_minor,expires_at,holder_name,phone,yape_enabled,plin_enabled)
-            values (?,?,?,?,?,?,?,?,?,?,?) on conflict (payer_user_id,target_type,target_id) do update set
-            method=excluded.method,plan=excluded.plan,amount_minor=excluded.amount_minor,expires_at=excluded.expires_at,
-            holder_name=excluded.holder_name,phone=excluded.phone,yape_enabled=excluded.yape_enabled,plin_enabled=excluded.plin_enabled
-            """,
+                insert into app.external_payment_preparations(payer_user_id,target_type,target_id,method,plan,amount_minor,expires_at,holder_name,phone,yape_enabled,plin_enabled)
+                values (?,?,?,?,?,?,?,?,?,?,?) on conflict (payer_user_id,target_type,target_id) do update set
+                method=excluded.method,plan=excluded.plan,amount_minor=excluded.amount_minor,expires_at=excluded.expires_at,
+                holder_name=excluded.holder_name,phone=excluded.phone,yape_enabled=excluded.yape_enabled,plin_enabled=excluded.plin_enabled
+                """,
                 actor,
                 type.name(),
                 target,
@@ -89,7 +128,8 @@ public class ExternalPaymentStore {
     public Optional<PreparationState> preparation(UUID actor, TargetType type, UUID target) {
         return jdbc
                 .query(
-                        "select * from app.external_payment_preparations where payer_user_id=? and target_type=? and target_id=?",
+                        "select * from app.external_payment_preparations where payer_user_id=? and"
+                                + " target_type=? and target_id=?",
                         (r, n) ->
                                 new PreparationState(
                                         new Preparation(
@@ -113,7 +153,8 @@ public class ExternalPaymentStore {
 
     public void clearPreparation(UUID actor, TargetType type, UUID target) {
         jdbc.update(
-                "delete from app.external_payment_preparations where payer_user_id=? and target_type=? and target_id=?",
+                "delete from app.external_payment_preparations where payer_user_id=? and"
+                        + " target_type=? and target_id=?",
                 actor,
                 type.name(),
                 target);
@@ -129,7 +170,8 @@ public class ExternalPaymentStore {
     public Optional<Destination> destination(TargetType type, UUID receiver) {
         return jdbc
                 .query(
-                        "select * from app.external_payment_destinations where target_type=? and receiver_id=?",
+                        "select * from app.external_payment_destinations where target_type=? and"
+                                + " receiver_id=?",
                         (rs, n) ->
                                 new Destination(
                                         rs.getString("holder_name"),
@@ -147,11 +189,11 @@ public class ExternalPaymentStore {
     public void destination(UUID actor, TargetType type, UUID receiver, Destination value) {
         jdbc.update(
                 """
-            insert into app.external_payment_destinations(target_type,receiver_id,holder_name,phone,yape_enabled,plin_enabled,updated_by,updated_at)
-            values (?,?,?,?,?,?,?,now()) on conflict (target_type,receiver_id) do update set
-            holder_name=excluded.holder_name,phone=excluded.phone,yape_enabled=excluded.yape_enabled,
-            plin_enabled=excluded.plin_enabled,updated_by=excluded.updated_by,updated_at=excluded.updated_at
-            """,
+                insert into app.external_payment_destinations(target_type,receiver_id,holder_name,phone,yape_enabled,plin_enabled,updated_by,updated_at)
+                values (?,?,?,?,?,?,?,now()) on conflict (target_type,receiver_id) do update set
+                holder_name=excluded.holder_name,phone=excluded.phone,yape_enabled=excluded.yape_enabled,
+                plin_enabled=excluded.plin_enabled,updated_by=excluded.updated_by,updated_at=excluded.updated_at
+                """,
                 type.name(),
                 receiver,
                 value.holderName(),
@@ -164,7 +206,8 @@ public class ExternalPaymentStore {
     public Optional<Proof> replay(UUID actor, String key) {
         return jdbc
                 .query(
-                        "select * from app.external_payment_proofs where payer_user_id=? and idempotency_key=?",
+                        "select * from app.external_payment_proofs where payer_user_id=? and"
+                                + " idempotency_key=?",
                         this::map,
                         actor,
                         key)
@@ -182,7 +225,8 @@ public class ExternalPaymentStore {
 
     public List<Proof> list(TargetType type, UUID id) {
         return jdbc.query(
-                "select * from app.external_payment_proofs where target_type=? and target_id=? order by created_at",
+                "select * from app.external_payment_proofs where target_type=? and target_id=?"
+                        + " order by created_at",
                 this::map,
                 type.name(),
                 id);
@@ -203,7 +247,10 @@ public class ExternalPaymentStore {
         return reference != null
                 && Boolean.TRUE.equals(
                         jdbc.queryForObject(
-                                "select exists(select 1 from app.external_payment_proofs where phone=? and method=? and reference=? and (status not in ('REJECTED','CORRECTION_REQUIRED') or payer_user_id<>? or target_type<>? or target_id<>?))",
+                                "select exists(select 1 from app.external_payment_proofs where"
+                                    + " phone=? and method=? and reference=? and (status not in"
+                                    + " ('REJECTED','CORRECTION_REQUIRED') or payer_user_id<>? or"
+                                    + " target_type<>? or target_id<>?))",
                                 Boolean.class,
                                 phone,
                                 method,
@@ -216,9 +263,9 @@ public class ExternalPaymentStore {
     public void save(Proof p) {
         jdbc.update(
                 """
-            insert into app.external_payment_proofs(id,target_type,target_id,receiver_id,payer_user_id,payer_name,amount_minor,method,plan,status,reference,holder_name,phone,storage_key,image_sha256,image_size,idempotency_key,ledger_order_id,created_at,review_expires_at)
-            values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
-            """,
+                insert into app.external_payment_proofs(id,target_type,target_id,receiver_id,payer_user_id,payer_name,amount_minor,method,plan,status,reference,holder_name,phone,storage_key,image_sha256,image_size,idempotency_key,ledger_order_id,created_at,review_expires_at,observation_count)
+                values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                """,
                 p.id(),
                 p.targetType().name(),
                 p.targetId(),
@@ -238,12 +285,16 @@ public class ExternalPaymentStore {
                 p.idempotencyKey(),
                 p.ledgerOrderId(),
                 Timestamp.from(p.createdAt()),
-                Timestamp.from(p.reviewExpiresAt()));
+                Timestamp.from(p.reviewExpiresAt()),
+                p.observationCount());
     }
 
     public void linkSuperseded(Proof proof) {
         jdbc.update(
-                "update app.external_payment_proofs set supersedes_proof_id=(select id from app.external_payment_proofs where target_type=? and target_id=? and payer_user_id=? and plan=? and status in ('REJECTED','CORRECTION_REQUIRED') and id<>? order by created_at desc limit 1) where id=?",
+                "update app.external_payment_proofs set supersedes_proof_id=(select id from"
+                    + " app.external_payment_proofs where target_type=? and target_id=? and"
+                    + " payer_user_id=? and plan=? and status in ('REJECTED','CORRECTION_REQUIRED')"
+                    + " and id<>? order by created_at desc limit 1) where id=?",
                 proof.targetType().name(),
                 proof.targetId(),
                 proof.payerUserId(),
@@ -252,19 +303,62 @@ public class ExternalPaymentStore {
                 proof.id());
     }
 
+    public List<UUID> expiredProofs(Instant now) {
+        return jdbc.query(
+                """
+                select p.id from app.external_payment_proofs p
+                where p.review_expires_at <= ? and p.status in ('PENDING_REVIEW','CORRECTION_REQUIRED')
+                and not exists (select 1 from app.external_payment_proofs r where r.supersedes_proof_id = p.id)
+                order by p.review_expires_at, p.id limit 100
+                """,
+                (rs, i) -> rs.getObject("id", UUID.class),
+                Timestamp.from(now));
+    }
+
+    public boolean hasReplacement(UUID proofId) {
+        return Boolean.TRUE.equals(
+                jdbc.queryForObject(
+                        "select exists(select 1 from app.external_payment_proofs where"
+                                + " supersedes_proof_id=?)",
+                        Boolean.class,
+                        proofId));
+    }
+
+    public boolean replaces(UUID proofId, UUID predecessor) {
+        return Boolean.TRUE.equals(
+                jdbc.queryForObject(
+                        "select exists(select 1 from app.external_payment_proofs where id=? and"
+                                + " supersedes_proof_id=?)",
+                        Boolean.class,
+                        proofId,
+                        predecessor));
+    }
+
+    public void linkCorrection(UUID proofId, UUID predecessor) {
+        jdbc.update(
+                "update app.external_payment_proofs set supersedes_proof_id=? where id=?",
+                predecessor,
+                proofId);
+    }
+
     public void decide(UUID id, String status, String note, Instant now) {
         jdbc.update(
-                "update app.external_payment_proofs set status=?,review_note=?,reviewed_at=? where id=?",
+                "update app.external_payment_proofs set"
+                    + " status=?,review_note=?,reviewed_at=?,observation_count=observation_count +"
+                    + " case when ?='CORRECTION_REQUIRED' then 1 else 0 end where id=?",
                 status,
                 note,
                 Timestamp.from(now),
+                status,
                 id);
     }
 
     public void audit(
             UUID proof, TargetType type, UUID target, UUID actor, String action, String note) {
         jdbc.update(
-                "insert into app.external_payment_events(id,proof_id,target_type,target_id,actor_user_id,action,note,occurred_at) values (?,?,?,?,?,?,?,now())",
+                "insert into"
+                    + " app.external_payment_events(id,proof_id,target_type,target_id,actor_user_id,action,note,occurred_at)"
+                    + " values (?,?,?,?,?,?,?,now())",
                 UUID.randomUUID(),
                 proof,
                 type.name(),
@@ -297,7 +391,8 @@ public class ExternalPaymentStore {
                 instant(r, "created_at"),
                 instant(r, "review_expires_at"),
                 instant(r, "reviewed_at"),
-                r.getString("review_note"));
+                r.getString("review_note"),
+                r.getInt("observation_count"));
     }
 
     private Instant instant(ResultSet r, String column) throws SQLException {

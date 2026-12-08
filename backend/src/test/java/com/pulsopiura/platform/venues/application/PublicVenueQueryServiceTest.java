@@ -9,14 +9,16 @@ import static org.mockito.Mockito.when;
 import com.pulsopiura.platform.organizations.application.OrganizationSettingsQuery;
 import com.pulsopiura.platform.venues.domain.VenueStatus;
 import com.pulsopiura.platform.venues.infrastructure.persistence.*;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import java.math.BigDecimal;
 import java.time.*;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.UUID;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
 
 class PublicVenueQueryServiceTest {
     private final VenueRepository venues = mock(VenueRepository.class);
@@ -26,12 +28,14 @@ class PublicVenueQueryServiceTest {
             mock(AvailabilityExceptionRepository.class);
     private final AmenityService amenities = mock(AmenityService.class);
     private final OrganizationSettingsQuery settings = mock(OrganizationSettingsQuery.class);
+    private final PublicVenueCatalogRepository catalog = mock(PublicVenueCatalogRepository.class);
     private PublicVenueQueryService service;
 
     @BeforeEach
     void setUp() {
         service =
-                new PublicVenueQueryService(venues, spaces, rules, exceptions, amenities, settings);
+                new PublicVenueQueryService(
+                        venues, spaces, rules, exceptions, amenities, settings, catalog);
     }
 
     @Test
@@ -234,54 +238,12 @@ class PublicVenueQueryServiceTest {
     }
 
     @Test
-    void excludesVenueWhenEveryTheoreticalSlotIsClosed() {
-        var organizationId = UUID.randomUUID();
-        var actorId = UUID.randomUUID();
-        var now = Instant.parse("2026-09-04T12:00:00Z");
+    void canonicalizesFiltersWithoutChangingPagination() {
         var date = LocalDate.of(2026, 9, 7);
-        var venue = publishedVenue(organizationId, actorId, now);
-        var space = publishedSpace(organizationId, venue.id(), actorId, now);
-        var rule =
-                AvailabilityRuleEntity.create(
-                        organizationId,
-                        space.id(),
-                        actorId,
-                        1,
-                        LocalTime.of(18, 0),
-                        LocalTime.of(20, 0),
-                        60,
-                        9000,
-                        date,
-                        null,
-                        now);
-        var closure =
-                AvailabilityExceptionEntity.create(
-                        organizationId,
-                        space.id(),
-                        actorId,
-                        Instant.parse("2026-09-07T23:00:00Z"),
-                        Instant.parse("2026-09-08T01:00:00Z"),
-                        "CLOSED",
-                        null,
-                        null,
-                        now);
-        when(venues.findAllByStatusOrderByNameAsc(VenueStatus.PUBLISHED))
-                .thenReturn(List.of(venue));
-        when(spaces.findAllByOrganizationIdAndVenueIdAndStatusOrderByNameAsc(
-                        organizationId, venue.id(), VenueStatus.PUBLISHED))
-                .thenReturn(List.of(space));
-        when(settings.requireActiveTimezone(organizationId)).thenReturn(ZoneId.of("America/Lima"));
-        when(rules.findAllByOrganizationIdAndSportSpaceIdOrderByDayOfWeekAscStartLocalTimeAsc(
-                        organizationId, space.id()))
-                .thenReturn(List.of(rule));
-        when(exceptions.findAllByOrganizationIdAndSportSpaceIdOrderByStartsAtAsc(
-                        organizationId, space.id()))
-                .thenReturn(List.of(closure));
-
-        var result = service.search("piura", "football", date, 0, 20);
-
-        assertThat(result.items()).isEmpty();
-        assertThat(result.total()).isZero();
+        var expected = new PublicVenueViews.VenuePage(List.of(), 3, 5, 11);
+        when(catalog.search("Veintiséis de Octubre", "FOOTBALL", date, 3, 5)).thenReturn(expected);
+        assertThat(service.search(" 26 de octubre ", " football ", date, 3, 5)).isEqualTo(expected);
+        assertThat(service.search("No es un distrito", null, date, 0, 5).total()).isZero();
     }
 
     @Test

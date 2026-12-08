@@ -9,6 +9,8 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface UserRepository extends JpaRepository<UserEntity, UUID> {
+    // Provisioning may synchronize changed identity claims before returning.
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<UserEntity> findByIdentitySubject(String identitySubject);
 
     @Query(
