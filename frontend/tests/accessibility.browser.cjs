@@ -210,11 +210,15 @@ async function main() {
           console.log(`Checking ${role} ${width}px ${route}`);
           await page.goto(base + route);
           if (route === "/perfil")
-            await page
-              .getByRole("button", { name: "Guardar perfil" })
-              .waitFor();
+            await page.getByRole("button", { name: "Editar perfil" }).waitFor();
           else await page.locator("main h1").waitFor();
           await audit(page, route, width, role);
+          if (route === "/perfil") {
+            await page.getByRole("button", { name: "Editar perfil" }).click();
+            await page.getByRole("dialog", { name: "Editar perfil" }).waitFor();
+            await audit(page, route + "#editar", width, role);
+            await page.keyboard.press("Escape");
+          }
           if (role === "organizer" && route === "/crear") {
             await page
               .getByRole("group", { name: "Gestionar partidos" })

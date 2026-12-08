@@ -1,13 +1,11 @@
 package com.pulsopiura.platform.payments.infrastructure.persistence;
 
 import com.pulsopiura.platform.payments.application.PaymentNotice;
-
-import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
-import org.springframework.stereotype.Repository;
-
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
+import org.springframework.stereotype.Repository;
 
 @Repository
 public class PaymentNoticeQuery {

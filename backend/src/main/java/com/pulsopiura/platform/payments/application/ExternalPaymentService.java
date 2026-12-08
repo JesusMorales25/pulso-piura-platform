@@ -5,15 +5,13 @@ import com.pulsopiura.platform.payments.application.port.PaymentProofStorage;
 import com.pulsopiura.platform.payments.domain.*;
 import com.pulsopiura.platform.payments.infrastructure.persistence.ExternalPaymentStore;
 import com.pulsopiura.platform.reservations.application.ReservationConflictException;
-
+import java.time.Instant;
+import java.util.*;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.*;
-
-import java.time.Instant;
-import java.util.*;
 
 @Service
 public class ExternalPaymentService {
@@ -210,7 +208,7 @@ public class ExternalPaymentService {
                 if (prior.payerUserId().equals(actor) && blocksNewTransfer(prior))
                     throw new ReservationConflictException(
                             "Ya tienes un comprobante pendiente; consulta su estado antes de enviar"
-                                + " otro");
+                                    + " otro");
             }
         }
         var uploaded = storeImage(input);
@@ -240,7 +238,7 @@ public class ExternalPaymentService {
                 // Keep evidence of transferred money even after the hold has expired.
                 throw new ReservationConflictException(
                         "El comprobante anterior venció; el receptor debe resolverlo antes de otro"
-                            + " pago");
+                                + " pago");
             }
         }
         var recipient =
@@ -254,7 +252,7 @@ public class ExternalPaymentService {
                 .equals(required(destinationVersion, 64, "Versión de la cuenta receptora")))
             throw new ReservationConflictException(
                     "La cuenta receptora cambió. No vuelvas a transferir; contacta al receptor para"
-                        + " revisar el pago.");
+                            + " revisar el pago.");
         if ((method == PaymentMethod.YAPE && !recipient.yapeEnabled())
                 || (method == PaymentMethod.PLIN && !recipient.plinEnabled()))
             throw new ReservationConflictException("El método no está habilitado por el receptor");
@@ -264,7 +262,7 @@ public class ExternalPaymentService {
         if (store.imageExists(recipient.phone(), uploaded.sha256(), actor, type, id))
             throw new ReservationConflictException(
                     "Esta imagen coincide con un comprobante ya registrado para el receptor. No se"
-                        + " creó otro pago; revisa tus comprobantes o contacta al receptor");
+                            + " creó otro pago; revisa tus comprobantes o contacta al receptor");
         Instant start =
                 type == TargetType.MATCH
                         ? context.match().startsAt()
@@ -447,11 +445,11 @@ public class ExternalPaymentService {
         if ("NEEDS_RESOLUTION".equals(proof.status()) && decision != Decision.REJECTED)
             throw new ReservationConflictException(
                     "Ya está en revisión manual; no se puede confirmar el horario ni pedir otra"
-                        + " corrección");
+                            + " corrección");
         if (decision == Decision.CORRECTION_REQUIRED && proof.observationCount() >= 3)
             throw new ReservationConflictException(
                     "Ya se usaron las tres observaciones. Confirma el abono o deriva a revisión"
-                        + " manual.");
+                            + " manual.");
         if (decision == Decision.REJECTED
                 && "PENDING_REVIEW".equals(proof.status())
                 && proof.observationCount() >= 3)
@@ -502,7 +500,7 @@ public class ExternalPaymentService {
                     proof.id(),
                     "NEEDS_RESOLUTION",
                     "Venció el plazo de revisión; verificar el dinero recibido sin recuperar el"
-                        + " cupo",
+                            + " cupo",
                     now);
             store.audit(
                     proof.id(),

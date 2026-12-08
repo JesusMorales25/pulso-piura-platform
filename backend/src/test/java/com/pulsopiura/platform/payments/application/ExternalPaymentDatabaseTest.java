@@ -14,9 +14,13 @@ import com.pulsopiura.platform.payments.infrastructure.persistence.ExternalPayme
 import com.pulsopiura.platform.payments.infrastructure.persistence.PaymentNoticeQuery;
 import com.pulsopiura.platform.reservations.application.port.ReservationStore;
 import com.pulsopiura.platform.reservations.domain.*;
-
 import jakarta.persistence.EntityManager;
-
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
+import java.sql.Timestamp;
+import java.time.Instant;
+import java.util.*;
+import javax.imageio.ImageIO;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,14 +29,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.awt.image.BufferedImage;
-import java.io.ByteArrayOutputStream;
-import java.sql.Timestamp;
-import java.time.Instant;
-import java.util.*;
-
-import javax.imageio.ImageIO;
 
 /** Opt-in only: generated fixtures roll back; requires an isolated local PostgreSQL database. */
 @SpringBootTest(
@@ -80,15 +76,15 @@ class ExternalPaymentDatabaseTest {
                 owner);
         jdbc.update(
                 "insert into"
-                    + " app.organization_memberships(id,organization_id,user_id,role,status,created_at)"
-                    + " values (?,?,?,'OWNER','ACTIVE',now())",
+                        + " app.organization_memberships(id,organization_id,user_id,role,status,created_at)"
+                        + " values (?,?,?,'OWNER','ACTIVE',now())",
                 UUID.randomUUID(),
                 organization,
                 owner);
         jdbc.update(
                 "insert into"
-                    + " app.venues(id,organization_id,name,slug,public_slug,address,district_code,status,created_by,created_at,updated_at)"
-                    + " values (?,?,?,?,?,?,?,'PUBLISHED',?,now(),now())",
+                        + " app.venues(id,organization_id,name,slug,public_slug,address,district_code,status,created_by,created_at,updated_at)"
+                        + " values (?,?,?,?,?,?,?,'PUBLISHED',?,now(),now())",
                 venue,
                 organization,
                 "Test Venue " + venue,
@@ -99,8 +95,8 @@ class ExternalPaymentDatabaseTest {
                 owner);
         jdbc.update(
                 "insert into"
-                    + " app.sport_spaces(id,organization_id,venue_id,name,sport_code,format_code,capacity,status,created_by,created_at,updated_at)"
-                    + " values (?,?,?,?,'FOOTBALL','FOOTBALL_7',14,'PUBLISHED',?,now(),now())",
+                        + " app.sport_spaces(id,organization_id,venue_id,name,sport_code,format_code,capacity,status,created_by,created_at,updated_at)"
+                        + " values (?,?,?,?,'FOOTBALL','FOOTBALL_7',14,'PUBLISHED',?,now(),now())",
                 space,
                 organization,
                 venue,
@@ -112,8 +108,8 @@ class ExternalPaymentDatabaseTest {
         UUID id = UUID.randomUUID();
         jdbc.update(
                 "insert into"
-                    + " app.users(id,identity_subject,email,email_verified,display_name,status,created_at,updated_at)"
-                    + " values (?,?,?,true,?,'ACTIVE',now(),now())",
+                        + " app.users(id,identity_subject,email,email_verified,display_name,status,created_at,updated_at)"
+                        + " values (?,?,?,true,?,'ACTIVE',now(),now())",
                 id,
                 "db-test|" + id,
                 id + "@example.test",
@@ -642,10 +638,10 @@ class ExternalPaymentDatabaseTest {
                             try (var statement =
                                     connection.prepareStatement(
                                             "insert into app.reservations"
-                                                + " (id,organization_id,sport_space_id,customer_user_id,starts_at,ends_at,status,total_minor,deposit_minor,currency,expires_at,idempotency_key,request_fingerprint,created_at,updated_at)"
-                                                + " select"
-                                                + " ?,organization_id,sport_space_id,customer_user_id,starts_at,ends_at,'HOLD',total_minor,deposit_minor,currency,expires_at,?,request_fingerprint,created_at,updated_at"
-                                                + " from app.reservations where id=?")) {
+                                                    + " (id,organization_id,sport_space_id,customer_user_id,starts_at,ends_at,status,total_minor,deposit_minor,currency,expires_at,idempotency_key,request_fingerprint,created_at,updated_at)"
+                                                    + " select"
+                                                    + " ?,organization_id,sport_space_id,customer_user_id,starts_at,ends_at,'HOLD',total_minor,deposit_minor,currency,expires_at,?,request_fingerprint,created_at,updated_at"
+                                                    + " from app.reservations where id=?")) {
                                 statement.setObject(1, UUID.randomUUID());
                                 statement.setString(2, "overlap-" + UUID.randomUUID());
                                 statement.setObject(3, r.id());

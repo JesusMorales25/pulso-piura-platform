@@ -122,12 +122,25 @@ async function main() {
           });
         });
         await page.goto(base + "/perfil");
+        const edit = page.getByRole("button", {
+          name: "Editar perfil",
+          exact: true,
+        });
+        const profileDialog = page.getByRole("dialog", {
+          name: "Editar perfil",
+        });
+        await expect(edit).toBeVisible();
+        await expect(profileDialog).not.toBeVisible();
         await expect(
-          page.getByRole("heading", {
-            name: "Información del perfil",
-            exact: true,
-          }),
-        ).toBeVisible();
+          page.getByRole("textbox", { name: /Nombre visible/ }),
+        ).toHaveCount(0);
+        if (width <= 393) {
+          assert.ok(
+            await page
+              .locator("main")
+              .evaluate((e) => e.getBoundingClientRect().height < 780),
+          );
+        }
         const shortcuts = page.getByRole("navigation", {
           name: "Accesos de mi cuenta",
         });
@@ -137,8 +150,7 @@ async function main() {
         await expect(
           shortcuts.getByRole("link", { name: /Administración/ }),
         ).toHaveCount(role === "admin" ? 1 : 0);
-        const consent = page.getByRole("checkbox");
-        await expect(consent).not.toBeChecked();
+
         assert.equal(
           await page.evaluate(
             () => document.documentElement.scrollWidth > innerWidth + 1,
@@ -152,6 +164,9 @@ async function main() {
           ),
           fullPage: true,
         });
+        await edit.click();
+        await expect(profileDialog).toBeVisible();
+        await expect(profileDialog.getByRole("checkbox")).not.toBeChecked();
         await page
           .getByRole("textbox", { name: /Nombre visible/ })
           .fill("Jugador actualizado");
@@ -174,7 +189,10 @@ async function main() {
         assert.equal(saved.visibility, "PRIVATE");
         assert.equal(saved.termsVersion, "");
         assert.equal(saved.privacyVersion, "");
+        await expect(profileDialog).not.toBeVisible();
+        await expect(edit).toBeFocused();
         fail = true;
+        await edit.click();
         await page
           .getByRole("textbox", { name: /Nombre visible/ })
           .fill("Conservar mi edición");
@@ -184,12 +202,17 @@ async function main() {
         await expect(
           page.getByRole("textbox", { name: /Nombre visible/ }),
         ).toHaveValue("Conservar mi edición");
+        await expect(profileDialog.getByRole("alert")).toBeVisible();
+        await page.keyboard.press("Escape");
+        await expect(profileDialog).not.toBeVisible();
+        await page.getByRole("button", { name: /Organizar pichangas/ }).click();
         await page
           .getByRole("button", { name: /Activar organización/ })
           .click();
         await expect(
           page.getByText("Solicitud aprobada", { exact: true }),
         ).toBeVisible();
+        await page.getByRole("button", { name: /Alquilar mi cancha/ }).click();
         await page
           .getByRole("textbox", { name: /Cuéntanos brevemente/ })
           .fill("Quiero publicar mi complejo");

@@ -1,17 +1,15 @@
 package com.pulsopiura.platform.venues.infrastructure.persistence;
 
 import com.pulsopiura.platform.venues.application.PublicVenueViews;
-
-import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
-import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
-import org.springframework.stereotype.Repository;
-
 import java.sql.SQLException;
 import java.sql.Types;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Set;
+import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
+import org.springframework.stereotype.Repository;
 
 /** Public projection; brings back only the requested page plus its accurate total. */
 @Repository
@@ -78,7 +76,7 @@ public class PublicVenueCatalogRepository {
                         + (canonicalDistrict == null
                                 ? ""
                                 : " and app.canonical_piura_district(v.district_code) ="
-                                      + " :district\n")
+                                        + " :district\n")
                         + (day != null ? DATE_FILTER : sport != null ? SPORT_FILTER : "")
                         + """
                         ), paginated as (

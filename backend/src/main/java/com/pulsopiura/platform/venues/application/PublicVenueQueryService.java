@@ -5,12 +5,10 @@ import com.pulsopiura.platform.shared.DistrictCatalog;
 import com.pulsopiura.platform.venues.domain.AvailabilityExceptionType;
 import com.pulsopiura.platform.venues.domain.VenueStatus;
 import com.pulsopiura.platform.venues.infrastructure.persistence.*;
-
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.time.*;
 import java.util.*;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class PublicVenueQueryService

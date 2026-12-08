@@ -476,3 +476,141 @@
     gap: 12px;
   }
 }
+
+.editButton,
+.capabilityRow {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 8px 11px;
+  gap: 9px;
+  font: inherit;
+  text-align: left;
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--navy);
+  cursor: pointer;
+}
+.editButton > svg,
+.capabilityRow svg {
+  flex: none;
+  color: var(--cyan);
+}
+.editButton {
+  font-size: 0.88rem;
+  font-weight: 800;
+}
+.rowArrow {
+  margin-left: auto;
+}
+.rowIcon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: rgb(0 196 213 / 9%);
+}
+.rowIcon svg {
+  width: 19px;
+  height: 19px;
+}
+.rowContent {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+.rowContent strong {
+  font-size: 0.88rem;
+  overflow-wrap: anywhere;
+}
+.rowContent small {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+.capabilities {
+  scroll-margin-top: 84px;
+}
+.capabilityGrid {
+  gap: 8px;
+}
+.capabilityItem {
+  min-width: 0;
+}
+.editor,
+.capabilityDetail {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+}
+.editor .fields {
+  gap: 10px;
+}
+.editor .fields label,
+.capabilityDetail label {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+.editor .input :is(input, select),
+.capabilityDetail textarea {
+  min-height: 44px;
+}
+.editor .input > svg {
+  top: 13px;
+  width: 18px;
+  height: 18px;
+}
+.editor .input :is(input, textarea, select) {
+  padding-block: 9px;
+}
+.editor textarea,
+.capabilityDetail textarea {
+  min-height: 75px;
+}
+.capabilityDetail textarea {
+  width: 100%;
+  resize: vertical;
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 9px;
+  background: var(--midnight);
+}
+.dialogCopy,
+.dialogAlert {
+  margin: 0;
+  font-size: 0.87rem;
+  line-height: 1.5;
+}
+.dialogCopy {
+  color: var(--muted);
+}
+.dialogAlert {
+  color: var(--danger, #ffadad);
+}
+.editor .consent {
+  padding: 9px;
+}
+.editor .consent label {
+  min-height: 44px;
+}
+
+@media (max-width: 760px) {
+  .editor .input :is(input, textarea, select),
+  .capabilityDetail textarea {
+    font-size: 16px;
+  }
+  .editor .fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .editor .bio {
+    grid-area: auto;
+  }
+}

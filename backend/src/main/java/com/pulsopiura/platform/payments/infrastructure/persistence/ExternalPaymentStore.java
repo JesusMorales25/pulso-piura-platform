@@ -1,21 +1,19 @@
 package com.pulsopiura.platform.payments.infrastructure.persistence;
 
 import com.pulsopiura.platform.payments.application.ExternalPaymentModels.*;
-
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.stereotype.Repository;
-
 import java.sql.*;
 import java.time.Instant;
 import java.util.*;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Repository;
 
 @Repository
 public class ExternalPaymentStore {
     public List<HistoryEvent> history(TargetType type, UUID target) {
         return jdbc.query(
                 "select id,proof_id,action,note,occurred_at from app.external_payment_events where"
-                    + " target_type=? and target_id=? and proof_id is not null order by occurred_at"
-                    + " desc,id desc",
+                        + " target_type=? and target_id=? and proof_id is not null order by occurred_at"
+                        + " desc,id desc",
                 (row, index) ->
                         new HistoryEvent(
                                 row.getObject("id", UUID.class),
@@ -248,9 +246,9 @@ public class ExternalPaymentStore {
                 && Boolean.TRUE.equals(
                         jdbc.queryForObject(
                                 "select exists(select 1 from app.external_payment_proofs where"
-                                    + " phone=? and method=? and reference=? and (status not in"
-                                    + " ('REJECTED','CORRECTION_REQUIRED') or payer_user_id<>? or"
-                                    + " target_type<>? or target_id<>?))",
+                                        + " phone=? and method=? and reference=? and (status not in"
+                                        + " ('REJECTED','CORRECTION_REQUIRED') or payer_user_id<>? or"
+                                        + " target_type<>? or target_id<>?))",
                                 Boolean.class,
                                 phone,
                                 method,
@@ -292,9 +290,9 @@ public class ExternalPaymentStore {
     public void linkSuperseded(Proof proof) {
         jdbc.update(
                 "update app.external_payment_proofs set supersedes_proof_id=(select id from"
-                    + " app.external_payment_proofs where target_type=? and target_id=? and"
-                    + " payer_user_id=? and plan=? and status in ('REJECTED','CORRECTION_REQUIRED')"
-                    + " and id<>? order by created_at desc limit 1) where id=?",
+                        + " app.external_payment_proofs where target_type=? and target_id=? and"
+                        + " payer_user_id=? and plan=? and status in ('REJECTED','CORRECTION_REQUIRED')"
+                        + " and id<>? order by created_at desc limit 1) where id=?",
                 proof.targetType().name(),
                 proof.targetId(),
                 proof.payerUserId(),
@@ -344,8 +342,8 @@ public class ExternalPaymentStore {
     public void decide(UUID id, String status, String note, Instant now) {
         jdbc.update(
                 "update app.external_payment_proofs set"
-                    + " status=?,review_note=?,reviewed_at=?,observation_count=observation_count +"
-                    + " case when ?='CORRECTION_REQUIRED' then 1 else 0 end where id=?",
+                        + " status=?,review_note=?,reviewed_at=?,observation_count=observation_count +"
+                        + " case when ?='CORRECTION_REQUIRED' then 1 else 0 end where id=?",
                 status,
                 note,
                 Timestamp.from(now),
@@ -357,8 +355,8 @@ public class ExternalPaymentStore {
             UUID proof, TargetType type, UUID target, UUID actor, String action, String note) {
         jdbc.update(
                 "insert into"
-                    + " app.external_payment_events(id,proof_id,target_type,target_id,actor_user_id,action,note,occurred_at)"
-                    + " values (?,?,?,?,?,?,?,now())",
+                        + " app.external_payment_events(id,proof_id,target_type,target_id,actor_user_id,action,note,occurred_at)"
+                        + " values (?,?,?,?,?,?,?,now())",
                 UUID.randomUUID(),
                 proof,
                 type.name(),

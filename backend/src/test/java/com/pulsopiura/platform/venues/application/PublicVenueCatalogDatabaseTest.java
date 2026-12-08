@@ -3,7 +3,9 @@ package com.pulsopiura.platform.venues.application;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import jakarta.persistence.EntityManagerFactory;
-
+import java.time.LocalDate;
+import java.util.Objects;
+import java.util.UUID;
 import org.hibernate.SessionFactory;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
@@ -11,10 +13,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.LocalDate;
-import java.util.Objects;
-import java.util.UUID;
 
 @SpringBootTest
 @EnabledIfSystemProperty(named = "runExternalDatabaseTests", matches = "true")

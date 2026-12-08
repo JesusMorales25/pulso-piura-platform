@@ -9,16 +9,14 @@ import static org.mockito.Mockito.when;
 import com.pulsopiura.platform.organizations.application.OrganizationSettingsQuery;
 import com.pulsopiura.platform.venues.domain.VenueStatus;
 import com.pulsopiura.platform.venues.infrastructure.persistence.*;
-
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-
 import java.math.BigDecimal;
 import java.time.*;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.UUID;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 class PublicVenueQueryServiceTest {
     private final VenueRepository venues = mock(VenueRepository.class);

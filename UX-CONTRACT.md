@@ -59,3 +59,12 @@
 - El catálogo de partidos reúne los filtros secundarios en FormSheet con un
   contador de filtros y conserva visible el número de coincidencias. No cambia
   los criterios de búsqueda ni la lógica de reserva, pago o permisos.
+
+### Perfil compacto
+
+- La vista principal muestra identidad, accesos y estado de las capacidades, sin
+  duplicar el correo como nombre. Editar datos, visitar las condiciones o
+  solicitar una capacidad sucede en la hoja correspondiente con foco restaurado.
+- Guardar correctamente cierra la edición y muestra el resultado. Si falla,
+  el aviso permanece dentro del formulario y se conserva lo escrito.
+- El acceso directo a `/perfil#capacidades` sigue funcionando desde Crear.
