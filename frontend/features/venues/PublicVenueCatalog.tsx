@@ -11,6 +11,7 @@ import {
   SoccerBall,
   UsersThree,
 } from "@phosphor-icons/react";
+import { FormSheet } from "@/components/forms/FormSheet";
 import { CardSkeletons } from "@/features/feedback/CardSkeletons";
 import { ApiError, apiRequest } from "@/lib/api";
 import { useAuth } from "@/features/auth/AuthProvider";
@@ -809,6 +810,10 @@ export function PublicVenueCatalog({
   const attributeFiltersActive =
     Boolean(venueFilters.district) || venueFilters.covered || venueFilters.led;
 
+  const venueFilterCount = [sport, venueFilters.district].filter(
+    Boolean,
+  ).length;
+
   function clearVenueFilters() {
     setVenueFilters({ district: "", covered: false, led: false });
   }
@@ -860,20 +865,34 @@ export function PublicVenueCatalog({
             />
           </label>
           <button
-            aria-expanded={showFilters}
-            aria-label={showFilters ? "Ocultar filtros" : "Mostrar filtros"}
-            onClick={() => setShowFilters((visible) => !visible)}
+            aria-haspopup="dialog"
+            aria-label={
+              venueFilterCount
+                ? `Filtros de canchas (${venueFilterCount} ${venueFilterCount === 1 ? "activo" : "activos"})`
+                : "Filtros de canchas"
+            }
+            onClick={() => setShowFilters(true)}
             type="button"
           >
-            <FadersHorizontal aria-hidden="true" size={24} weight="bold" />
+            <FadersHorizontal aria-hidden="true" size={22} weight="bold" />
+            {venueFilterCount > 0 && (
+              <span aria-hidden="true" className="exploreFilterCount">
+                {venueFilterCount}
+              </span>
+            )}
           </button>
         </form>
 
-        {showFilters && (
-          <div className="exploreFilterRow">
+        <FormSheet
+          open={showFilters}
+          title="Filtros de canchas"
+          onClose={() => setShowFilters(false)}
+        >
+          <div className="venueSheetFilters">
             <label>
-              <CalendarBlank aria-hidden="true" size={19} />
-              <span>Fecha</span>
+              <span>
+                <CalendarBlank aria-hidden="true" size={17} /> Fecha
+              </span>
               <input
                 aria-label="Fecha"
                 type="date"
@@ -883,8 +902,9 @@ export function PublicVenueCatalog({
               />
             </label>
             <label>
-              <SoccerBall aria-hidden="true" size={19} />
-              <span className="srOnly">Deporte</span>
+              <span>
+                <SoccerBall aria-hidden="true" size={17} /> Deporte
+              </span>
               <select
                 aria-label="Deporte"
                 value={sport}
@@ -898,9 +918,10 @@ export function PublicVenueCatalog({
                 ))}
               </select>
             </label>
-            <label className="venueDistrictFilter">
-              <MapPin aria-hidden="true" size={19} />
-              <span className="srOnly">Zona</span>
+            <label>
+              <span>
+                <MapPin aria-hidden="true" size={17} /> Zona
+              </span>
               <select
                 aria-label="Zona"
                 value={venueFilters.district}
@@ -919,14 +940,24 @@ export function PublicVenueCatalog({
               </select>
             </label>
           </div>
-        )}
+          <button
+            className="primary"
+            type="button"
+            onClick={() => setShowFilters(false)}
+          >
+            Ver resultados
+          </button>
+        </FormSheet>
 
-        <div className="reservationDatePicker" aria-label="Día de reserva">
+        <div className="reservationDatePicker">
           <div>
-            <p className="eyebrow">ELIGE EL DÍA</p>
-            <strong>Complejos con disponibilidad</strong>
+            <strong>Fecha de reserva</strong>
           </div>
-          <div className="reservationDateList" role="group">
+          <div
+            className="reservationDateList"
+            role="group"
+            aria-label="Día de reserva"
+          >
             {reservationDates.map((option) => (
               <button
                 aria-pressed={date === option.value}
@@ -935,16 +966,8 @@ export function PublicVenueCatalog({
                 onClick={() => selectDate(option.value)}
                 type="button"
               >
-                <small>{option.weekday === "Hoy" ? "Hoy" : "\u00a0"}</small>
+                <span>{option.weekday === "Hoy" ? "Hoy" : option.weekday}</span>
                 <strong>{option.day}</strong>
-                <span>
-                  {new Intl.DateTimeFormat("es-PE", {
-                    weekday: "short",
-                    timeZone: "America/Lima",
-                  })
-                    .format(new Date(`${option.value}T12:00:00-05:00`))
-                    .replace(".", "")}
-                </span>
               </button>
             ))}
           </div>

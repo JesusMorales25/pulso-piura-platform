@@ -109,11 +109,9 @@ export function ThirdTimeSection() {
   return (
     <section className={styles.section} aria-labelledby="third-time-title">
       <div className={styles.heading}>
-        <div>
-          <p className="eyebrow">ALIADOS LOCALES</p>
-          <h2 id="third-time-title">El tercer tiempo</h2>
-          <p className={styles.subtitle}>Disfruta post-partido</p>
-        </div>
+        <h2 id="third-time-title">
+          {pathname === "/" ? "El tercer tiempo" : "Locales recomendados"}
+        </h2>
         {!loading && !error && visiblePlaces.length > 0 && (
           <div className={styles.headingActions}>
             <button
@@ -123,13 +121,12 @@ export function ThirdTimeSection() {
                 setAllOpen(true);
               }}
               aria-haspopup="dialog"
+              aria-label={`Ver todos: ${visiblePlaces.length} ${visiblePlaces.length === 1 ? "local" : "locales"}`}
             >
-              Ver todos <CaretRight size={18} aria-hidden="true" />
+              Ver todos{" "}
+              <span className={styles.count}>{visiblePlaces.length}</span>
+              <CaretRight size={18} aria-hidden="true" />
             </button>
-            <small>
-              {visiblePlaces.length}{" "}
-              {visiblePlaces.length === 1 ? "lugar" : "lugares"}
-            </small>
           </div>
         )}
       </div>

@@ -298,17 +298,17 @@ async function main() {
         continue;
       }
       if (scenario === "create") {
-        await expect(
-          page.getByRole("button", { name: "Crear complejo", exact: true }),
-        ).toHaveCount(0);
-        await page
-          .getByRole("button", { name: "Crear complejos", exact: true })
-          .click();
-        await expect(metrics).toHaveCount(0);
-        await page
-          .getByRole("button", { name: "Crear complejo", exact: true })
-          .click();
-        const dialog = page.getByRole("dialog");
+        const opener = page.getByRole("button", {
+          name: "Crear complejo",
+          exact: true,
+        });
+        await opener.click();
+        const dialog = page.getByRole("dialog", { name: "Crear complejo" });
+        await expect(dialog).toBeVisible();
+        await page.keyboard.press("Escape");
+        await expect(dialog).toBeHidden();
+        await expect(opener).toBeFocused();
+        await opener.click();
         await dialog.locator('[name="name"]').fill("Complejo de prueba");
         await dialog.locator('[name="address"]').fill("Dirección de prueba");
         await dialog.locator('[name="districtCode"]').selectOption("Piura");

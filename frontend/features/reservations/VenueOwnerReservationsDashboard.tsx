@@ -84,8 +84,7 @@ export function VenueOwnerReservationsDashboard() {
           </div>
           <div className="hybridHeroShade" />
           <div className="hybridHeroContent">
-            <p className="prototypeGreeting">CONTROL DE RESERVAS</p>
-            <h1>Controla tus reservas</h1>
+            <h1>Reservas de cancha</h1>
             <div
               className="homeModeSwitch complexPanelSwitch"
               role="group"
@@ -97,7 +96,7 @@ export function VenueOwnerReservationsDashboard() {
                 aria-pressed={tab === "schedule"}
                 onClick={() => setTab("schedule")}
               >
-                <Buildings size={20} />
+                <Buildings size={20} aria-hidden="true" />
                 Malla de canchas
               </button>
               <button
@@ -106,7 +105,7 @@ export function VenueOwnerReservationsDashboard() {
                 aria-pressed={tab === "reservations"}
                 onClick={() => setTab("reservations")}
               >
-                <CalendarCheck size={20} />
+                <CalendarCheck size={20} aria-hidden="true" />
                 Reservas y pagos
               </button>
             </div>

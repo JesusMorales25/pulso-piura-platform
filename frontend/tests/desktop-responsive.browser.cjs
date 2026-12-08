@@ -592,12 +592,10 @@ async function main() {
               await audit(page, role, route, viewport, state);
           }
           if (route === "/crear") {
-            await open(/^Crear partido$/, "create-mode");
-            await open("Crear o continuar partido", "match-form");
+            await open(/^Crear partido$/, "match-form");
           } else if (route.startsWith("/admin/"))
             await open("Nueva sede", "venue-form");
           else if (route === "/organizaciones") {
-            await open("Crear complejos", "create-mode");
             await open(/^Crear complejo$/, "organization-form");
           } else if (route === "/plataforma/negocios")
             await open(

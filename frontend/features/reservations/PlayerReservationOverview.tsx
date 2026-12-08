@@ -43,10 +43,7 @@ export function PlayerReservationOverview({
   return (
     <section className={styles.overview} aria-label="Resumen de mis reservas">
       <div className={`activitySectionTitle ${overviewStyles.heading}`}>
-        <div>
-          <p className="eyebrow">MIS RESERVAS</p>
-          <h2>Reservas</h2>
-        </div>
+        <h2>Reservas</h2>
         <Link className={overviewStyles.search} href="/?mode=venues">
           <MagnifyingGlass size={19} aria-hidden="true" />
           Buscar canchas

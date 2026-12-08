@@ -304,3 +304,45 @@
     padding: 5px;
   }
 }
+
+/* Use the same compact rows as Perfil instead of oversized KPI tiles. */
+@media (max-width: 760px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .heroArt {
+    display: none;
+  }
+  .summaryPanel {
+    padding: 10px;
+  }
+  .dashboard .kpis {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  .dashboard .kpis :is(button, a) {
+    grid-template-columns: 28px minmax(0, 1fr) auto 14px;
+    gap: 8px;
+    min-height: 46px;
+    padding: 5px 8px;
+  }
+  .dashboard .kpis :is(button, a) > svg:first-child {
+    grid-row: 1;
+    width: 28px;
+    height: 30px;
+    padding: 5px;
+  }
+  .dashboard .kpis span {
+    font-size: 0.84rem;
+  }
+  .dashboard .kpis strong {
+    grid-column: 3;
+    font-size: 1.05rem;
+  }
+  .dashboard .kpis .chevron {
+    display: block;
+    grid-column: 4;
+    grid-row: 1;
+    width: 14px;
+  }
+}

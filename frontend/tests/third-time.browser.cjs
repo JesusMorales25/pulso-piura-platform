@@ -58,12 +58,12 @@ async function main() {
         }),
       ).toBeVisible();
       const feature = page.getByRole("button", {
-        name: "Beneficios próximamente",
+        name: "Sobre Tercer tiempo",
         exact: true,
       });
       await feature.click();
       const featureSheet = page.getByRole("dialog", {
-        name: "Beneficios próximamente",
+        name: "Sobre Tercer tiempo",
         exact: true,
       });
       await expect(
@@ -71,7 +71,9 @@ async function main() {
       ).toBeVisible();
       await page.keyboard.press("Escape");
       await expect(feature).toBeFocused();
-      await expect(page.getByText("1 lugar", { exact: true })).toBeVisible();
+      await expect(
+        page.getByRole("button", { name: "Ver todos: 1 local" }),
+      ).toBeVisible();
       await page.screenshot({
         path: path.join(__dirname, "../../.local/third-time-" + width + ".png"),
         fullPage: true,
@@ -95,9 +97,7 @@ async function main() {
       ).toHaveAttribute("href", /https:\/\/www.google.com\/maps\/search/);
       await expect(detail.getByText(/Imagen de referencia/)).toBeVisible();
       await page.keyboard.press("Escape");
-      await page
-        .getByRole("button", { name: "Ver todos", exact: true })
-        .click();
+      await page.getByRole("button", { name: /^Ver todos:/ }).click();
       const list = page.getByRole("dialog", {
         name: "Todos los lugares",
         exact: true,
@@ -110,7 +110,7 @@ async function main() {
       await expect(list).toBeVisible();
       await page.keyboard.press("Escape");
       await expect(
-        page.getByRole("button", { name: "Ver todos", exact: true }),
+        page.getByRole("button", { name: /^Ver todos:/ }),
       ).toBeFocused();
       assert.equal(
         await page.evaluate(
@@ -127,11 +127,13 @@ async function main() {
         }),
       ).toBeVisible();
       await expect(
-        page.getByRole("button", { name: "Ver todos", exact: true }),
+        page.getByRole("button", { name: /^Ver todos:/ }),
       ).toHaveCount(0);
       mode = "error";
       await page.reload();
-      await expect(page.getByRole("alert").filter({hasText:"No pudimos cargar"})).toContainText("No pudimos cargar");
+      await expect(
+        page.getByRole("alert").filter({ hasText: "No pudimos cargar" }),
+      ).toContainText("No pudimos cargar");
       mode = "places";
       await page
         .getByRole("button", { name: "Reintentar", exact: true })

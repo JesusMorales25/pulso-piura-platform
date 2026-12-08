@@ -3,7 +3,7 @@
 > Generado automaticamente. No editar a mano.
 > Actualizar: powershell -ExecutionPolicy Bypass -File scripts/update-codebase-index.ps1
 
-- Huella del inventario: 7e232c837e984a08
+- Huella del inventario: edda08b5cd1ad601
 - Archivos indexados: 742
 - Excluye .env, node_modules, .next, target, build, Git y artefactos temporales.
 

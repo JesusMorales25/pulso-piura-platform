@@ -153,7 +153,7 @@ export function HomeDashboard({
               ¿Qué quieres jugar hoy?
             </span>
             <span className="heroTitleOption" aria-hidden={mode !== "venues"}>
-              Tu próxima jugada <em>empieza aquí</em>
+              Encuentra tu <em>cancha</em>
             </span>
           </h1>
           <HomeModeSwitch mode={mode} onChange={selectMode} />

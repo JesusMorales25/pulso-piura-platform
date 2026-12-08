@@ -64,12 +64,7 @@ export function ActivityDashboard({
         </div>
         <div className="hybridHeroShade" />
         <div className="hybridHeroContent">
-          <p className="prototypeGreeting">Tu próxima jugada</p>
-          <h1>
-            {activeTab === "matches"
-              ? "Tus partidos, a un paso"
-              : "Tu cancha te espera"}
-          </h1>
+          <h1>Mi actividad</h1>
           <div
             aria-label="Seleccionar actividad"
             className="homeModeSwitch activityModeSwitch"

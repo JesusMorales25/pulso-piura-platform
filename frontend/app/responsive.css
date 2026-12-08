@@ -491,3 +491,123 @@
     margin-block: 8px 12px;
   }
 }
+
+/* Shared compact screens: visible actions, optional details in the existing FormSheet. */
+.exploreSearch > button {
+  position: relative;
+}
+.exploreFilterCount {
+  position: absolute;
+  inset: 2px 3px auto auto;
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  min-height: 18px;
+  padding-inline: 3px;
+  border-radius: 999px;
+  background: var(--midnight);
+  color: var(--white);
+  font-size: 0.72rem;
+  line-height: 1;
+}
+.venueSheetFilters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.venueSheetFilters label {
+  display: grid;
+  gap: 6px;
+  font-size: 0.875rem;
+}
+.venueSheetFilters label > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.venueSheetFilters svg {
+  color: var(--cyan);
+}
+.resourceFormSheet .venueSheetFilters :is(input, select) {
+  width: 100%;
+  min-height: 44px;
+  font-size: 1rem;
+}
+.complexPanelSwitch:has(> button:only-child) {
+  grid-template-columns: minmax(0, 1fr);
+  width: fit-content;
+  max-width: 100%;
+}
+.complexPanelSwitch > button:only-child {
+  padding-inline: 14px;
+}
+
+@media (max-width: 760px) {
+  .complexPanelHero
+    .hybridHero
+    .hybridHeroContent:has(.complexPanelSwitch > button:only-child) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+  }
+  .complexPanelHero
+    .hybridHero
+    .hybridHeroContent:has(.complexPanelSwitch > button:only-child)
+    .complexPanelSwitch {
+    margin-block: 0;
+  }
+  .complexPanelHero .complexPanelSwitch button,
+  .activityUnifiedHero .activityModeSwitch button {
+    min-height: 44px;
+  }
+  .activityDashboard > .hybridHero .hybridHeroContent h1 {
+    font-size: clamp(1.5rem, 7vw, 1.9rem);
+  }
+  .exploreHero .exploreSearch > button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .publicCatalog .reservationDatePicker {
+    margin-block-start: 10px;
+    gap: 4px;
+  }
+  .publicCatalog .reservationDatePicker > div:first-child strong {
+    font-size: 0.85rem;
+  }
+  .publicCatalog .reservationDateList button {
+    min-height: 48px;
+    gap: 2px;
+    padding: 5px 2px;
+  }
+  .organizerDashboard > section > h2 {
+    margin-block: 4px 8px;
+    font-size: 1rem;
+  }
+  .homePage .heroGreetingPlaceholder,
+  .homePage .heroTitleOption[aria-hidden="true"] {
+    display: none;
+  }
+  .organizerDashboard .dashboardActions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-block-end: 12px;
+  }
+  .organizerDashboard .dashboardActions > .secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 0;
+    min-height: 44px;
+    padding: 6px 8px;
+    text-align: center;
+    font-size: 0.8rem;
+    white-space: normal;
+  }
+  .organizerDashboard .dashboardActions svg {
+    flex: none;
+  }
+}

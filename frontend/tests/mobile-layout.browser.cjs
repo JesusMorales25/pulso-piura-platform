@@ -428,6 +428,7 @@ async function main() {
           ...(role === "player"
             ? [
                 "/tercer-tiempo",
+                "/?mode=venues",
                 "/partidos/demo-futbol-7",
                 "/informacion/privacidad",
                 "/informacion/cookies",
@@ -475,13 +476,57 @@ async function main() {
             )
               await audit(page, role, route, viewport, state);
           }
-          if (route === "/crear") {
-            await open(/^Crear partido$/, "create-mode");
-            await open("Crear o continuar partido", "match-form");
+          if (route === "/?mode=venues") {
+            await open(/^Filtros de canchas/, "venue-filters");
+            const filters = page.getByRole("dialog", {
+              name: "Filtros de canchas",
+            });
+            await expect(filters).toBeVisible();
+            await expect(
+              filters.getByLabel("Fecha", { exact: true }),
+            ).toBeVisible();
+            await expect(
+              filters.getByLabel("Deporte", { exact: true }),
+            ).toBeVisible();
+            await expect(
+              filters.getByLabel("Zona", { exact: true }),
+            ).toBeVisible();
+            await filters
+              .getByLabel("Zona", { exact: true })
+              .selectOption("Piura");
+            await filters
+              .getByRole("button", { name: "Ver resultados" })
+              .click();
+            await expect(filters).toBeHidden();
+            const filterButton = page.getByRole("button", {
+              name: "Filtros de canchas (1 activo)",
+              exact: true,
+            });
+            await expect(filterButton).toBeFocused();
+            await filterButton.click();
+            await expect(
+              filters.getByLabel("Zona", { exact: true }),
+            ).toHaveValue("Piura");
+            await page.keyboard.press("Escape");
+            await expect(filters).toBeHidden();
+          } else if (route === "/tercer-tiempo") {
+            await open("Sobre Tercer tiempo", "third-time-info");
+            const info = page.getByRole("dialog", {
+              name: "Sobre Tercer tiempo",
+            });
+            await expect(
+              info.getByRole("heading", { name: "Beneficios próximamente" }),
+            ).toBeVisible();
+            await page.keyboard.press("Escape");
+            await expect(info).toBeHidden();
+            await expect(
+              page.getByRole("button", { name: "Sobre Tercer tiempo" }),
+            ).toBeFocused();
+          } else if (route === "/crear") {
+            await open(/^Crear partido$/, "match-form");
           } else if (route.startsWith("/admin/"))
             await open("Nueva sede", "venue-form");
           else if (route === "/organizaciones") {
-            await open("Crear complejos", "create-mode");
             await open(/^Crear complejo$/, "organization-form");
           } else if (route === "/plataforma/negocios")
             await open(

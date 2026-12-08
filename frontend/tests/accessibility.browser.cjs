@@ -220,13 +220,9 @@ async function main() {
             await page.keyboard.press("Escape");
           }
           if (role === "organizer" && route === "/crear") {
-            await page
+            const opener = page
               .getByRole("group", { name: "Gestionar partidos" })
-              .getByRole("button", { name: "Crear partido", exact: true })
-              .click();
-            const opener = page.getByRole("button", {
-              name: "Crear o continuar partido",
-            });
+              .getByRole("button", { name: "Crear partido", exact: true });
             await opener.click();
             const dialog = page.getByRole("dialog", { name: "Crear partido" });
             await dialog.waitFor();

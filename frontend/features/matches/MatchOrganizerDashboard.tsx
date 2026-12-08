@@ -8,6 +8,7 @@ import {
 import Link from "next/link";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import {
+  CalendarCheck,
   CurrencyCircleDollar,
   CheckCircle,
   Clock,
@@ -600,25 +601,15 @@ export function MatchOrganizerDashboard({
     <Root
       className={embedded ? "organizerDashboard" : "section organizerDashboard"}
     >
-      <div className="dashboardHeading">
-        <div>
-          <p className="eyebrow">MI ORGANIZACIÓN</p>
-          {embedded ? (
-            <h2>Partidos creados por ti</h2>
-          ) : (
-            <h1>Panel de partidos</h1>
-          )}
-          <p className="pageLead">
-            Controla cupos, participantes y pagos registrados.
-          </p>
-        </div>
-        {!embedded && (
+      {!embedded && (
+        <div className="dashboardHeading">
+          <h1>Panel de partidos</h1>
           <Link className="primary" href="/crear">
-            <PlusCircle size={20} />
+            <PlusCircle size={20} aria-hidden="true" />
             Crear partido
           </Link>
-        )}
-      </div>
+        </div>
+      )}
 
       {error && <p className="inlineAlert errorNotice">{error}</p>}
       {loading ? (
@@ -627,7 +618,7 @@ export function MatchOrganizerDashboard({
         <>
           {matches.length > 0 && (
             <section aria-label="Resumen de partidos">
-              <h3>Tus partidos</h3>
+              <h2>Tus partidos</h2>
               <SummaryCards
                 items={matchCategories.map(
                   ({ id, label, description, test }) => ({
@@ -644,7 +635,7 @@ export function MatchOrganizerDashboard({
           )}
           {paymentSummaryCards.some(hasSummaryValue) && (
             <section aria-label="Resumen de pagos">
-              <h3>Pagos y comprobantes</h3>
+              <h2>Pagos y comprobantes</h2>
               <SummaryCards
                 items={paymentSummaryCards}
                 selectedId={category}
@@ -668,10 +659,10 @@ export function MatchOrganizerDashboard({
 
           <div className="dashboardActions">
             <Link className="secondary" href="/?mode=venues">
-              Reservar una cancha
+              <CalendarCheck size={18} aria-hidden="true" /> Reservar cancha
             </Link>
             <Link className="secondary" href="/partidos">
-              Unirme a un partido
+              <UsersThree size={18} aria-hidden="true" /> Buscar partido
             </Link>
           </div>
 

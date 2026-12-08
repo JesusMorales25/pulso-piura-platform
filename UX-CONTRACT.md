@@ -68,3 +68,13 @@
 - Guardar correctamente cierra la edición y muestra el resultado. Si falla,
   el aviso permanece dentro del formulario y se conserva lo escrito.
 - El acceso directo a `/perfil#capacidades` sigue funcionando desde Crear.
+
+### Acciones y detalles en pantallas pequeñas
+
+- Mantener el listado o resumen visible: «Crear partido» y «Crear complejo»
+  abren el formulario en un toque, sin una pantalla intermedia.
+- Mostrar fechas rápidas en el catálogo de canchas. Fecha exacta, deporte y
+  zona se consultan en la misma hoja de filtros, sin empujar los resultados.
+- Reservar las hojas para información secundaria y formularios. El precio, los
+  horarios, los estados y las acciones de pago que requieran atención siguen a
+  la vista en su contexto. El cierre devuelve el foco al botón de origen.

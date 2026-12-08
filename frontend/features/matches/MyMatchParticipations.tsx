@@ -170,10 +170,7 @@ export function MyMatchParticipations() {
       aria-labelledby="my-matches-title"
     >
       <div className="activitySectionTitle">
-        <div>
-          <p className="eyebrow">MIS INSCRIPCIONES</p>
-          <h2 id="my-matches-title">Partidos</h2>
-        </div>
+        <h2 id="my-matches-title">Partidos</h2>
         <Link className={styles.search} href="/partidos">
           <MagnifyingGlass size={19} aria-hidden="true" />
           Buscar partidos

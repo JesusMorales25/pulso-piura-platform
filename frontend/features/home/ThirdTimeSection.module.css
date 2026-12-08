@@ -7,7 +7,7 @@
 .heading {
   display: flex;
   justify-content: space-between;
-  align-items: start;
+  align-items: center;
   gap: 16px;
   min-width: 0;
 }
@@ -15,11 +15,6 @@
   margin: 5px 0 3px;
   font-size: clamp(1.5rem, 3vw, 2.4rem);
   line-height: 1.18;
-}
-.subtitle {
-  margin: 0;
-  color: var(--muted);
-  font-size: 1rem;
 }
 .headingActions {
   display: grid;
@@ -42,9 +37,13 @@
   font-size: 0.85rem;
   font-weight: 800;
 }
-.headingActions small {
-  color: var(--muted);
+.count {
+  min-width: 1.25rem;
+  padding-inline: 4px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--cyan) 15%, transparent);
   font-size: 0.8rem;
+  text-align: center;
 }
 .rail {
   display: grid;
@@ -201,9 +200,6 @@
     padding: 8px 10px;
     font-size: 0.78rem;
     gap: 4px;
-  }
-  .heading .eyebrow {
-    font-size: 0.68rem;
   }
 }
 @media (max-width: 360px) {

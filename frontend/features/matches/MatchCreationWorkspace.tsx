@@ -2,13 +2,12 @@
 
 import { PlatformHeroImage } from "@/components/PlatformHeroImage";
 import { useState } from "react";
-import { PlusCircle, SoccerBall } from "@phosphor-icons/react";
+import { PlusCircle } from "@phosphor-icons/react";
 import { FormSheet } from "@/components/forms/FormSheet";
 import { MatchBuilder } from "./MatchBuilder";
 import { MatchOrganizerDashboard } from "./MatchOrganizerDashboard";
 
 export function MatchCreationWorkspace() {
-  const [tab, setTab] = useState<"mine" | "create">("mine");
   const [open, setOpen] = useState(false);
   const [generation, setGeneration] = useState(0);
   return (
@@ -28,8 +27,7 @@ export function MatchCreationWorkspace() {
           </div>
           <div className="hybridHeroShade" />
           <div className="hybridHeroContent">
-            <p className="prototypeGreeting">TUS PICHANGAS</p>
-            <h1>Arma el próximo partido</h1>
+            <h1>Mis partidos</h1>
             <div
               className="homeModeSwitch complexPanelSwitch"
               role="group"
@@ -37,45 +35,18 @@ export function MatchCreationWorkspace() {
             >
               <button
                 type="button"
-                className={tab === "mine" ? "active" : ""}
-                aria-pressed={tab === "mine"}
-                onClick={() => setTab("mine")}
+                className="active"
+                aria-haspopup="dialog"
+                onClick={() => setOpen(true)}
               >
-                <SoccerBall size={20} />
-                Partidos creados
-              </button>
-              <button
-                type="button"
-                className={tab === "create" ? "active" : ""}
-                aria-pressed={tab === "create"}
-                onClick={() => setTab("create")}
-              >
-                <PlusCircle size={20} />
+                <PlusCircle size={20} aria-hidden="true" />
                 Crear partido
               </button>
             </div>
           </div>
         </section>
       </header>
-      {tab === "mine" ? (
-        <MatchOrganizerDashboard embedded />
-      ) : (
-        <section className="card matchCreateIntro">
-          <p className="eyebrow">NUEVO PARTIDO</p>
-          <h2>Convoca a tu equipo</h2>
-          <p>
-            Completa los datos y la convocatoria. Después elige tu cancha y
-            publica. Tu avance se guarda como borrador.
-          </p>
-          <button
-            className="primary"
-            type="button"
-            onClick={() => setOpen(true)}
-          >
-            Crear o continuar partido
-          </button>
-        </section>
-      )}
+      <MatchOrganizerDashboard key={generation} embedded />
       <FormSheet
         open={open}
         title="Crear partido"
@@ -85,7 +56,6 @@ export function MatchCreationWorkspace() {
           key={generation}
           onPublished={() => {
             setOpen(false);
-            setTab("mine");
             setGeneration((current) => current + 1);
           }}
         />

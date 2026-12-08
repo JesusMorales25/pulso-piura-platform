@@ -1,7 +1,13 @@
 "use client";
 import Image from "next/image";
 import { useState } from "react";
-import { CaretRight, MapPin, Ticket, UsersThree } from "@phosphor-icons/react";
+import {
+  CaretRight,
+  Info,
+  MapPin,
+  Ticket,
+  UsersThree,
+} from "@phosphor-icons/react";
 import { FormSheet } from "@/components/forms/FormSheet";
 import styles from "./ThirdTimeHero.module.css";
 const facts = [
@@ -25,7 +31,7 @@ const facts = [
   },
 ];
 export function ThirdTimeHero() {
-  const [selected, setSelected] = useState<number | null>(null);
+  const [open, setOpen] = useState(false);
   return (
     <>
       <section className={styles.hero} aria-labelledby="third-time-hero-title">
@@ -43,36 +49,38 @@ export function ThirdTimeHero() {
             El tercer tiempo <em>también se juega</em>
           </h1>
           <p className={styles.lead}>
-            Encuentra choperías y restaurantes cerca de las canchas. Consulta su
-            ubicación o contacta al local.
+            Encuentra locales cerca de la cancha para reunirte con tu equipo.
           </p>
         </div>
         <div className={styles.facts}>
-          {facts.map((fact, index) => (
-            <button
-              type="button"
-              key={fact.title}
-              className={index === 2 ? styles.coming : undefined}
-              aria-haspopup="dialog"
-              onClick={() => setSelected(index)}
-            >
-              <span>
-                <fact.icon size={26} aria-hidden="true" weight="duotone" />
-              </span>
-              <strong>{fact.title}</strong>
-              <CaretRight size={22} aria-hidden="true" />
-            </button>
-          ))}
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            onClick={() => setOpen(true)}
+          >
+            <span>
+              <Info size={24} aria-hidden="true" weight="duotone" />
+            </span>
+            <strong>Sobre Tercer tiempo</strong>
+            <CaretRight size={20} aria-hidden="true" />
+          </button>
         </div>
       </section>
       <FormSheet
-        open={selected !== null}
-        title={
-          selected === null ? "Después del partido" : facts[selected].title
-        }
-        onClose={() => setSelected(null)}
+        open={open}
+        title="Sobre Tercer tiempo"
+        onClose={() => setOpen(false)}
       >
-        <p>{selected === null ? "" : facts[selected].description}</p>
+        <div className={styles.factsDetail}>
+          {facts.map(({ title, icon: Icon, description }) => (
+            <section key={title}>
+              <h3>
+                <Icon aria-hidden="true" size={19} /> {title}
+              </h3>
+              <p>{description}</p>
+            </section>
+          ))}
+        </div>
       </FormSheet>
     </>
   );
